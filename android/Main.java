@@ -4,6 +4,12 @@ import android.os.Bundle;
 import android.webkit.*;
 import java.io.*;
 public class Main extends Activity {
+ private static boolean isBundledAsset(String path) {
+  return path.equals("/index.html")
+    || path.matches("/(UI|Languages|Engine|Parser|Calculus|Algebra|Relations|Graph|Matrices|Statistics)/[a-zA-Z0-9_-]+[.](js|css|json|py)")
+    || path.matches("/Vendor/(Pyodide|MathLive|jStat)/[a-zA-Z0-9_-][a-zA-Z0-9_.-]*[.](js|wasm|json|zip|whl)")
+    || path.matches("/Vendor/MathLive/fonts/[a-zA-Z0-9_-]+[.]woff2");
+ }
  public void onCreate(Bundle state){
   super.onCreate(state);
   WebView view=new WebView(this);
@@ -26,7 +32,7 @@ public class Main extends Activity {
    public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest req){return true;}
    public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest req){
     String path=req.getUrl().getPath();
-    if("appassets.androidplatform.net".equals(req.getUrl().getHost()) && path!=null && path.matches("/(fonts/)?[a-zA-Z0-9_.-]+")){
+    if("appassets.androidplatform.net".equals(req.getUrl().getHost()) && path!=null && isBundledAsset(path)){
      String mime=path.endsWith(".woff2")?"font/woff2":path.endsWith(".css")?"text/css":path.endsWith(".html")?"text/html":path.endsWith(".js")?"application/javascript":path.endsWith(".wasm")?"application/wasm":path.endsWith(".json")?"application/json":"application/octet-stream";
      try{return new WebResourceResponse(mime,null,getAssets().open(path.substring(1)));}catch(IOException ignored){}
     }

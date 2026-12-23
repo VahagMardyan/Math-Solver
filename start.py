@@ -33,7 +33,7 @@ def main():
             raise
         server = http.server.ThreadingHTTPServer((HOST, 0), handler)
     with server:
-        url = f'http://{HOST}:{server.server_port}/index.html?steps=desc2'
+        url = f'http://{HOST}:{server.server_port}/index.html'
         print(f'Math | {ASSETS}\n{url}', flush=True)
         webbrowser.open(url)
         server.serve_forever()

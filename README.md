@@ -10,7 +10,7 @@ Math is an offline calculator and equation solver for Android and Windows. It ha
 
 ### Android
 
-Open the [APK list](Releases/apk/README.md), download the latest version and tap **Install**. Math requires Android 8.0 or later and a current Android System WebView. The APK includes the calculation engine and runs without internet access.
+Download [Math 1.0.0](Releases/apk/Math-1.0.0.apk) and tap **Install** or **Update**. Earlier versions are in the [APK list](Releases/apk/README.md). Math requires Android 8.0 or later and a current Android System WebView. The APK includes the calculation engine and runs without internet access.
 
 ### Windows
 
@@ -28,6 +28,8 @@ Select an operation and enter an expression, or choose **Example** to load a sam
 
 | Operation | Input | Result |
 | --- | --- | --- |
+| Calculate (DEG) | `arcsec(2)` | 60 |
+| Calculate | `gamma(5)` | 24 |
 | Factor | `x^3-1` | $(x-1)(x^2+x+1)$ |
 | Equations & inequalities | `x+y=7;x-y=1` | $x=4,\ y=3$ |
 | Equation / inequality | `x^2+5<=9;x<=1` | $x\in[-2,1]$ |
@@ -59,7 +61,9 @@ Changing $\mu$ or $\sigma$ updates the graph and probabilities while the formula
 
 Both platforms use the same [web interface](assets/index.html). On Android, [Main.java](android/Main.java) loads the bundled files in a WebView. On Windows, [start.py](start.py) serves them on the loopback interface. Calculations run on the device.
 
-[worker.js](assets/worker.js) loads SymPy and mpmath through Pyodide and runs [mathcore.py](assets/mathcore.py) in a web worker. [Probability and statistics](assets/probability.js), [regression](assets/regression.js) and the [formula reference](assets/formulas.js) run in JavaScript.
+[worker.js](assets/Engine/worker.js) loads SymPy and mpmath through Pyodide and runs [SolverApplication](assets/Engine/application.py) in a web worker. [Probability and statistics](assets/Statistics/probability.js), [regression](assets/Statistics/regression.js) and the [formula reference](assets/Statistics/formulas.js) run in JavaScript.
+
+See the [architecture and extension guide](ARCHITECTURE.md) for the parser, operation registry, UI modules and offline language files.
 
 ## Build the APK
 
@@ -85,10 +89,12 @@ Run these commands from the project root. The dependencies in this table are onl
 | Command | Coverage | Requirements |
 | --- | --- | --- |
 | `python -m unittest discover` | Symbolic calculations, matrices, inequalities and counting | Python with SymPy |
-| `node test_probability.js` | Probability, descriptive statistics, distributions and regression | Node.js |
-| `python verify_distributions.py` | Numerical comparisons with SciPy | Python with NumPy and SciPy, plus Node.js |
-| `python verify_formulas.py` | Formula rendering, language switching and copying on mobile and desktop layouts | Python with Playwright and Chromium |
+| `node tests/test_probability.js` | Probability, descriptive statistics, distributions and regression | Node.js |
+| `node tests/test_ui.mjs` | Translation keys, form registry and worker lifecycle | Node.js 18+ |
+| `node tests/test_browser.js` | Offline desktop and mobile layouts, Pyodide, mode switching, charts and formulas | Node.js with Playwright and Chromium |
+| `python tests/verify_distributions.py` | Numerical comparisons with SciPy | Python with NumPy and SciPy, plus Node.js |
+| `python tests/verify_formulas.py` | Formula rendering, language switching and copying on mobile and desktop layouts | Python with Playwright and Chromium |
 
 ## Third-party software
 
-The repository includes [Pyodide](assets/LICENSE-pyodide.txt), [MathLive](assets/LICENSE-mathlive.txt), [KaTeX fonts](assets/LICENSE-katex.txt) and [jStat](assets/LICENSE-jstat.txt). The bundled SymPy and mpmath wheels contain their respective licenses.
+The repository includes [Pyodide](assets/Vendor/Pyodide/LICENSE-pyodide.txt), [MathLive](assets/Vendor/MathLive/LICENSE-mathlive.txt), [KaTeX fonts](assets/Vendor/MathLive/LICENSE-katex.txt) and [jStat](assets/Vendor/jStat/LICENSE-jstat.txt). The bundled SymPy and mpmath wheels contain their respective licenses.

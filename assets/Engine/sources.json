@@ -1,0 +1,38 @@
+{
+  "Parser": [
+    "__init__",
+    "symbols",
+    "registry",
+    "catalog",
+    "normalizer",
+    "tokenizer",
+    "reader",
+    "parser"
+  ],
+  "Engine": [
+    "engine",
+    "application",
+    "results"
+  ],
+  "Algebra": [
+    "complex_numbers",
+    "transforms"
+  ],
+  "Calculus": [
+    "operations"
+  ],
+  "Graph": [
+    "graph"
+  ],
+  "Matrices": [
+    "operations"
+  ],
+  "Relations": [
+    "solver",
+    "equations",
+    "inequalities"
+  ],
+  "Statistics": [
+    "functions"
+  ]
+}
