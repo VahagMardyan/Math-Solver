@@ -26,7 +26,10 @@ export class StatisticsLab {
     for (const [mode, {options}] of this.views) {
       for (const key of options) {
         const name = mode === 'counting' ? 'op_' + key : key
-        entries.push([this.t(name), mode, mode, key])
+        const lines = mode === 'counting'
+          ? [countRows.find(row => row[0] === key)[3]]
+          : this.formulas[mode === 'distributions' ? 'distribution' : mode](key).lead.slice(1)
+        entries.push([this.t(name), mode, mode, key, lines])
       }
     }
     return entries

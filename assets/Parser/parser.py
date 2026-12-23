@@ -29,10 +29,13 @@ class MathParser:
     def parse(self, text, ode=False, unit="rad", guards=None):
         return self.parse_normalized(self.plain(text), ode, unit, guards)
 
-    def parse_normalized(self, text, ode=False, unit="rad", guards=None):
+    def parse_normalized(self, text, ode=False, unit="rad", guards=None, *,
+                         bindings=None, evaluator=None):
         table = self.symbols.table(ode)
+        if bindings:
+            table = {name: bindings.get(value, value) for name, value in table.items()}
         expression = self.tokenizer.explicit_products(text, table, ode)
-        return self.reader(self.evaluator, table, unit, guards).read(expression)
+        return self.reader(evaluator or self.evaluator, table, unit, guards).read(expression)
 
     def relation(self, text, ode=False, unit="rad"):
         parts = re.split(r"(<=|>=|!=|=|<|>)", self.plain(text))

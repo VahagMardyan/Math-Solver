@@ -10,7 +10,7 @@ Math is an offline calculator and equation solver for Android and Windows. It ha
 
 ### Android
 
-Download [Math 1.0.0](Releases/apk/Math-1.0.0.apk) and tap **Install** or **Update**. Earlier versions are in the [APK list](Releases/apk/README.md). Math requires Android 8.0 or later and a current Android System WebView. The APK includes the calculation engine and runs without internet access.
+Download [Math 1.1.0](Releases/apk/Math-1.1.0.apk) and tap **Install** or **Update**. Earlier versions are in the [APK list](Releases/apk/README.md). Math requires Android 8.0 or later and a current Android System WebView. The APK includes the calculation engine and runs without internet access.
 
 ### Windows
 
@@ -24,12 +24,17 @@ The launcher opens [127.0.0.1:49327](http://127.0.0.1:49327/) in your browser. K
 
 ## Try it
 
-Select an operation and enter an expression, or choose **Example** to load a sample. On Windows, press **F1** to search the function guide. On Android, use the on-screen keyboard to enter fractions, powers, roots and Greek letters.
+Select an operation and enter an expression, or choose **Example** to load a sample. Open **Function guide** on either platform to search for a name, alias or example and see its formula. On Windows, **F1** opens the guide. On Android, tap an example to insert it.
 
 | Operation | Input | Result |
 | --- | --- | --- |
 | Calculate (DEG) | `arcsec(2)` | 60 |
 | Calculate | `gamma(5)` | 24 |
+| Calculate | `x**2; x=4` | 16 |
+| Calculate | `comb(n,k); n=5, k=3` | 10 |
+| Calculate | `avg(x,y,z); x=1; y=4; z=7` | 4 |
+| Calculate | `count(2,2,5)` | 3 |
+| Calculate | `mod(max(2,7),min(3,4))` | 1 |
 | Factor | `x^3-1` | $(x-1)(x^2+x+1)$ |
 | Equations & inequalities | `x+y=7;x-y=1` | $x=4,\ y=3$ |
 | Equation / inequality | `x^2+5<=9;x<=1` | $x\in[-2,1]$ |
@@ -37,7 +42,9 @@ Select an operation and enter an expression, or choose **Example** to load a sam
 | Complex numbers → Modulus | `3+4i` | $5$ |
 | Calculate | `comb(8,3)` | $56$ |
 
-Separate equations or conditions with a semicolon. Use `*` for explicit multiplication. **RAD** and **DEG** control the angle unit for trigonometric functions, graphs and calculus.
+In **Calculate**, put a semicolon after the expression. Separate assignments with commas or semicolons. For example, `comb(n,k); n=max(4,5); k=3` gives 10. Assignments apply simultaneously for one calculation. Unassigned variables stay symbolic. `avg` and `mean` are equivalent. `count` includes repeated numeric values.
+
+In equation modes, semicolons separate equations or conditions. Use `*` for explicit multiplication. **RAD** and **DEG** control the angle unit for trigonometric functions, graphs and calculus.
 
 ## What you can do
 
@@ -48,6 +55,8 @@ Separate equations or conditions with a semicolon. Use `*` for explicit multipli
 - **Regression.** Fit polynomials of degrees 1–6, logarithmic, exponential and power models. Compare fit scores, inspect residuals and predict a value at a new `x`.
 
 ### Formula reference
+
+**Calculate** shows the definitions of the functions used in the expression. For example, `gamma(5)` shows the defining integral and $\Gamma(5)=4!=4\cdot3\cdot2\cdot1=24$. Use **LaTeX** to copy a formula. The [offline catalog](assets/Guide/functions.json) covers the registered calculator functions. For further reading, see [SymPy's special function reference](https://docs.sympy.org/latest/modules/functions/special.html).
 
 Choose **Distributions**, **Regression** or **Statistics** to see the general formula before entering any data. For example, **Distributions → Normal** shows the probability density
 

@@ -5,6 +5,7 @@ import sympy as s
 
 from .engine import MathEngine
 from ..Algebra.complex_numbers import ComplexNumber
+from ..Algebra.substitution import Calculate
 from ..Algebra.transforms import ExpressionTransform
 from ..Calculus.operations import Derivative, DifferentialEquation, Integral, Limit
 from ..Graph.graph import Graph, GraphSampler
@@ -16,7 +17,7 @@ def default_operations():
     relations = RelationSolver()
     legacy = LegacyMatrixOperation()
     return {
-        "calc": ExpressionTransform(s.simplify),
+        "calc": Calculate(),
         "expand": ExpressionTransform(s.expand),
         "factor": ExpressionTransform(s.factor),
         "trig": ExpressionTransform(s.trigsimp),
@@ -48,6 +49,9 @@ class SolverApplication:
 
     def sample(self, expr, start, end, count, unit="rad"):
         return json.dumps(self.graphs.points_for(expr, start, end, count, unit))
+
+    def function_names(self):
+        return json.dumps({spec.name: spec.aliases for spec in self.engine.parser.registry.specs})
 
 
 application = SolverApplication(MathEngine(default_operations()))

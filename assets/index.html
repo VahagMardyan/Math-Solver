@@ -14,7 +14,7 @@
         </select></header>
     <div class="row"><select id="mode" data-aria="operation"></select><button id="example" data-i="example"></button>
     </div>
-    <div id="deskTools" hidden><button id="helpToggle" data-i="helper"></button><button id="padToggle"
+    <div id="deskTools" hidden><button id="helpToggle" data-i="helper" aria-controls="helper"></button><button id="padToggle"
             data-i="screenPad"></button></div>
     <div id="lab"></div>
     <div id="panel">
@@ -26,6 +26,7 @@
         <div id="copyActions"></div><small data-i="answer"></small>
         <div id="answer"></div>
         <div id="notes"></div>
+        <div id="calculationFormulas" hidden></div>
     </section>
     <section id="chart" hidden>
         <canvas id="plot"></canvas>
@@ -40,8 +41,13 @@
     </div>
 </main>
 <aside id="helper" hidden>
-    <div class="row"><strong data-i="helper"></strong><button id="closeHelp">×</button></div><input type="search"
-        id="searchHelp" data-aria="guideSearch"><small data-i="helpText"></small>
+    <div class="guideHeader">
+        <div class="row"><strong data-i="helper"></strong><button id="closeHelp" data-aria="closeGuide">×</button></div>
+        <input type="search" id="searchHelp" data-aria="guideSearch">
+    </div>
+    <small id="guideHint" data-i="helpText"></small>
+    <small data-i="guide.angle"></small>
+    <small data-i="guide.formulaNote"></small>
     <div id="guide"></div>
 </aside>
 <script src="Vendor/jStat/jstat.min.js"></script>

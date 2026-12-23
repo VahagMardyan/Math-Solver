@@ -38,6 +38,8 @@ class Summary:
                for v in values):
             raise ValueError("Expected finite real numbers")
         n = len(values)
+        if self.name == "count":
+            return s.Integer(n)
         if self.name == "median":
             ordered = sorted(values, key=lambda v: v.evalf(30))
             return (ordered[(n - 1) // 2] + ordered[n // 2]) / 2
@@ -50,6 +52,8 @@ class Summary:
 
     @classmethod
     def specs(cls, spec):
+        yield spec("count", cls("count"), min_args=0, max_args=None)
         for name in ("mean", "median", "variance", "stdev", "samplevar", "samplesd"):
             minimum = 2 if name in ("samplevar", "samplesd") else 1
-            yield spec(name, cls(name), min_args=minimum, max_args=None)
+            aliases = ("avg",) if name == "mean" else ()
+            yield spec(name, cls(name), aliases=aliases, min_args=minimum, max_args=None)

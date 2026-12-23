@@ -4,12 +4,15 @@ import { ProbabilityEngine } from '../Statistics/probability.js'
 import { Regression } from '../Statistics/regression.js'
 import { defaultModes } from './modes.js'
 import { Calculator } from './calculator.js'
+import { FunctionReference } from '../Guide/reference.js'
+import { $ } from './dom.js'
 
 async function start() {
   MathfieldElement.fontsDirectory = new URL('../Vendor/MathLive/fonts', import.meta.url).href
   MathfieldElement.soundsDirectory = null
   const app = new Calculator({
     modes: defaultModes(),
+    reference: await FunctionReference.load(),
     locale: await Translator.load(localStorage.getItem('language'),
       Array.from(document.querySelectorAll('#language option'), option => option.value)),
     client: new SolverClient(() => new Worker(new URL('../Engine/worker.js', import.meta.url))),

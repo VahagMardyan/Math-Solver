@@ -1,0 +1,517 @@
+{
+  "sin": {
+    "example": "sin(pi/2)",
+    "lines": [
+      "\\sin x=\\frac{e^{ix}-e^{-ix}}{2i}"
+    ]
+  },
+  "cos": {
+    "example": "cos(60)",
+    "lines": [
+      "\\cos x=\\frac{e^{ix}+e^{-ix}}{2}"
+    ]
+  },
+  "tan": {
+    "example": "tan(x)",
+    "lines": [
+      "\\tan x=\\frac{\\sin x}{\\cos x}"
+    ]
+  },
+  "cot": {
+    "example": "cot(x)",
+    "lines": [
+      "\\cot x=\\frac{\\cos x}{\\sin x}"
+    ]
+  },
+  "sec": {
+    "example": "sec(x)",
+    "lines": [
+      "\\sec x=\\frac{1}{\\cos x}"
+    ]
+  },
+  "csc": {
+    "example": "cosec(x)",
+    "lines": [
+      "\\csc x=\\frac{1}{\\sin x}"
+    ]
+  },
+  "asin": {
+    "example": "asin(1/2)",
+    "lines": [
+      "y=\\arcsin x\\iff\\sin y=x",
+      "-\\frac{\\pi}{2}\\le y\\le\\frac{\\pi}{2}"
+    ]
+  },
+  "acos": {
+    "example": "acos(0)",
+    "lines": [
+      "y=\\arccos x\\iff\\cos y=x",
+      "0\\le y\\le\\pi"
+    ]
+  },
+  "atan": {
+    "example": "atan(1)",
+    "lines": [
+      "y=\\arctan x\\iff\\tan y=x",
+      "-\\frac{\\pi}{2}<y<\\frac{\\pi}{2}"
+    ]
+  },
+  "acot": {
+    "example": "acot(1)",
+    "lines": [
+      "\\operatorname{acot}x=\\arctan(1/x),\\quad x\\ne0",
+      "\\operatorname{acot}0=\\frac{\\pi}{2}"
+    ]
+  },
+  "asec": {
+    "example": "arcsec(2)",
+    "lines": [
+      "\\operatorname{arcsec}x=\\arccos(1/x),\\quad |x|\\ge1"
+    ]
+  },
+  "acsc": {
+    "example": "arccsc(2)",
+    "lines": [
+      "\\operatorname{arccsc}x=\\arcsin(1/x),\\quad |x|\\ge1"
+    ]
+  },
+  "atan2": {
+    "example": "atan2(1,-1)",
+    "lines": [
+      "\\operatorname{atan2}(y,x)=\\arg(x+iy)",
+      "(x,y)\\ne(0,0),\\quad -\\pi<\\arg z\\le\\pi"
+    ]
+  },
+  "arg": {
+    "example": "arg(1+i)",
+    "lines": [
+      "z=|z|e^{i\\theta},\\quad\\theta=\\arg z",
+      "-\\pi<\\theta\\le\\pi,\\quad z\\ne0"
+    ]
+  },
+  "sinc": {
+    "example": "sinc(pi)",
+    "lines": [
+      "\\operatorname{sinc}x=\\frac{\\sin x}{x},\\quad x\\ne0",
+      "\\operatorname{sinc}0=1"
+    ]
+  },
+  "sinh": {
+    "example": "sinh(x)",
+    "lines": [
+      "\\sinh x=\\frac{e^x-e^{-x}}2"
+    ]
+  },
+  "cosh": {
+    "example": "cosh(x)",
+    "lines": [
+      "\\cosh x=\\frac{e^x+e^{-x}}2"
+    ]
+  },
+  "tanh": {
+    "example": "tanh(x)",
+    "lines": [
+      "\\tanh x=\\frac{\\sinh x}{\\cosh x}"
+    ]
+  },
+  "coth": {
+    "example": "coth(x)",
+    "lines": [
+      "\\coth x=\\frac{\\cosh x}{\\sinh x}"
+    ]
+  },
+  "sech": {
+    "example": "sech(x)",
+    "lines": [
+      "\\operatorname{sech} x=\\frac{1}{\\cosh x}"
+    ]
+  },
+  "csch": {
+    "example": "csch(x)",
+    "lines": [
+      "\\operatorname{csch} x=\\frac{1}{\\sinh x}"
+    ]
+  },
+  "asinh": {
+    "example": "arcsinh(x)",
+    "lines": [
+      "\\operatorname{asinh} x=\\ln(x+\\sqrt{x^2+1})"
+    ]
+  },
+  "acosh": {
+    "example": "arccosh(x)",
+    "lines": [
+      "\\operatorname{acosh} x=\\ln(x+\\sqrt{x^2-1})",
+      "x\\ge1"
+    ]
+  },
+  "atanh": {
+    "example": "arctanh(x)",
+    "lines": [
+      "\\operatorname{atanh} x=\\frac12\\ln\\frac{1+x}{1-x},\\quad |x|<1"
+    ]
+  },
+  "acoth": {
+    "example": "acoth(2)",
+    "lines": [
+      "\\operatorname{acoth} x=\\frac12\\ln\\frac{x+1}{x-1},\\quad |x|>1"
+    ]
+  },
+  "asech": {
+    "example": "asech(1/2)",
+    "lines": [
+      "\\operatorname{asech} x=\\operatorname{acosh}(1/x)",
+      "0<x\\le1"
+    ]
+  },
+  "acsch": {
+    "example": "acsch(2)",
+    "lines": [
+      "\\operatorname{acsch} x=\\operatorname{asinh}(1/x),\\quad x\\ne0"
+    ]
+  },
+  "re": {
+    "example": "re(3+4i)",
+    "lines": [
+      "\\Re z=\\frac{z+\\bar z}{2}"
+    ]
+  },
+  "im": {
+    "example": "im(3+4i)",
+    "lines": [
+      "\\Im z=\\frac{z-\\bar z}{2i}"
+    ]
+  },
+  "sign": {
+    "example": "sign(-3)",
+    "lines": [
+      "\\operatorname{sign}(z)=\\frac{z}{|z|},\\quad z\\ne0",
+      "\\operatorname{sign}(0)=0"
+    ]
+  },
+  "exp": {
+    "example": "exp(x)",
+    "lines": [
+      "\\exp(x)=e^x=\\sum_{n=0}^\\infty\\frac{x^n}{n!}"
+    ]
+  },
+  "floor": {
+    "example": "floor(-2.4)",
+    "lines": [
+      "\\lfloor x\\rfloor=\\max\\{n\\in\\mathbb Z:n\\le x\\}"
+    ]
+  },
+  "frac": {
+    "example": "frac(5/2)",
+    "lines": [
+      "\\operatorname{frac}(x)=x-\\lfloor x\\rfloor"
+    ]
+  },
+  "cbrt": {
+    "example": "cbrt(8)",
+    "lines": [
+      "\\sqrt[3]{z}=z^{1/3}=e^{\\log(z)/3},\\quad z\\ne0"
+    ]
+  },
+  "sqrt": {
+    "example": "sqrt(x^2+1)",
+    "lines": [
+      "y=\\sqrt x\\iff y^2=x,\\quad y\\ge0,\\ x\\ge0"
+    ]
+  },
+  "root": {
+    "example": "root(16,4)",
+    "lines": [
+      "\\sqrt[n]{z}=z^{1/n}=e^{\\log(z)/n}",
+      "z\\ne0,\\quad n\\ne0"
+    ]
+  },
+  "log": {
+    "example": "log(8,2)",
+    "lines": [
+      "\\log(x)=\\ln x=\\int_1^x\\frac{dt}{t}",
+      "\\log(x,b)=\\log_b x=\\frac{\\ln x}{\\ln b}",
+      "x>0,\\quad b>0,\\quad b\\ne1"
+    ]
+  },
+  "Abs": {
+    "example": "abs(-3)",
+    "lines": [
+      "|x+iy|=\\sqrt{x^2+y^2}"
+    ]
+  },
+  "conjugate": {
+    "example": "conj(3+4i)",
+    "lines": [
+      "\\overline{x+iy}=x-iy"
+    ]
+  },
+  "ceiling": {
+    "example": "ceil(2.4)",
+    "lines": [
+      "\\lceil x\\rceil=\\min\\{n\\in\\mathbb Z:n\\ge x\\}"
+    ]
+  },
+  "Min": {
+    "example": "min(2,3,1)",
+    "lines": [
+      "\\min(a,b)=\\frac{a+b-|a-b|}{2}"
+    ]
+  },
+  "Max": {
+    "example": "max(2,3,1)",
+    "lines": [
+      "\\max(a,b)=\\frac{a+b+|a-b|}{2}"
+    ]
+  },
+  "Mod": {
+    "example": "mod(17,5)",
+    "lines": [
+      "a\\bmod b=a-b\\left\\lfloor\\frac ab\\right\\rfloor,\\quad b\\ne0"
+    ]
+  },
+  "gamma": {
+    "example": "gamma(5)",
+    "lines": [
+      "\\Gamma(s)=\\int_0^\\infty t^{s-1}e^{-t}\\,dt,\\quad s>0",
+      "\\Gamma(n)=(n-1)!,\\quad n=1,2,\\ldots"
+    ]
+  },
+  "digamma": {
+    "example": "digamma(3)",
+    "lines": [
+      "\\psi(x)=\\frac{\\Gamma'(x)}{\\Gamma(x)}"
+    ]
+  },
+  "loggamma": {
+    "example": "loggamma(5)",
+    "lines": [
+      "\\operatorname{loggamma}(x)=\\ln\\Gamma(x),\\quad x>0"
+    ]
+  },
+  "trigamma": {
+    "example": "trigamma(1)",
+    "lines": [
+      "\\psi'(x)=\\sum_{k=0}^\\infty\\frac1{(x+k)^2},\\quad x>0"
+    ]
+  },
+  "polygamma": {
+    "example": "polygamma(2,3)",
+    "lines": [
+      "\\psi^{(m)}(x)=\\frac{d^{m+1}}{dx^{m+1}}\\ln\\Gamma(x)",
+      "m=0,1,\\ldots,\\quad x>0"
+    ]
+  },
+  "uppergamma": {
+    "example": "uppergamma(2,1)",
+    "lines": [
+      "\\Gamma(s,x)=\\int_x^\\infty t^{s-1}e^{-t}\\,dt",
+      "s>0,\\quad x\\ge0"
+    ]
+  },
+  "lowergamma": {
+    "example": "lowergamma(2,1)",
+    "lines": [
+      "\\gamma(s,x)=\\int_0^x t^{s-1}e^{-t}\\,dt",
+      "s>0,\\quad x\\ge0"
+    ]
+  },
+  "beta": {
+    "example": "beta(2,3)",
+    "lines": [
+      "B(a,b)=\\int_0^1t^{a-1}(1-t)^{b-1}\\,dt",
+      "B(a,b)=\\frac{\\Gamma(a)\\Gamma(b)}{\\Gamma(a+b)},\\quad a,b>0",
+      "\\operatorname{beta}(a)=B(a,a)"
+    ]
+  },
+  "zeta": {
+    "example": "zeta(2)",
+    "lines": [
+      "\\zeta(s)=\\sum_{k=1}^\\infty k^{-s},\\quad s>1",
+      "\\zeta(s,a)=\\sum_{k=0}^\\infty(k+a)^{-s}",
+      "s>1,\\quad a>0"
+    ]
+  },
+  "erf": {
+    "example": "erf(1)",
+    "lines": [
+      "\\operatorname{erf}(x)=\\frac{2}{\\sqrt\\pi}\\int_0^x e^{-t^2}\\,dt"
+    ]
+  },
+  "erfc": {
+    "example": "erfc(1)",
+    "lines": [
+      "\\operatorname{erfc}(x)=1-\\operatorname{erf}(x)"
+    ]
+  },
+  "erfi": {
+    "example": "erfi(1)",
+    "lines": [
+      "\\operatorname{erfi}(x)=\\frac{2}{\\sqrt\\pi}\\int_0^x e^{t^2}\\,dt"
+    ]
+  },
+  "erfinv": {
+    "example": "erfinv(1/2)",
+    "lines": [
+      "y=\\operatorname{erf}^{-1}(x)\\iff\\operatorname{erf}(y)=x",
+      "-1<x<1"
+    ]
+  },
+  "erfcinv": {
+    "example": "erfcinv(1/2)",
+    "lines": [
+      "\\operatorname{erfc}^{-1}(x)=\\operatorname{erf}^{-1}(1-x)",
+      "0<x<2"
+    ]
+  },
+  "airyai": {
+    "example": "airyai(0)",
+    "lines": [
+      "\\operatorname{Ai}(x)=\\frac1\\pi\\int_0^\\infty\\cos\\left(\\frac{t^3}3+xt\\right)dt"
+    ]
+  },
+  "airybi": {
+    "example": "airybi(0)",
+    "lines": [
+      "\\operatorname{Bi}(x)=\\frac1\\pi\\int_0^\\infty(e^{-t^3/3+xt}+\\sin u)\\,dt",
+      "u=\\frac{t^3}3+xt"
+    ]
+  },
+  "Si": {
+    "example": "Si(pi)",
+    "lines": [
+      "\\operatorname{Si}(x)=\\int_0^x\\frac{\\sin t}{t}\\,dt"
+    ]
+  },
+  "Ci": {
+    "example": "Ci(1)",
+    "lines": [
+      "\\operatorname{Ci}(x)=-\\int_x^\\infty\\frac{\\cos t}{t}\\,dt,\\quad x>0"
+    ]
+  },
+  "Ei": {
+    "example": "Ei(1)",
+    "lines": [
+      "\\operatorname{Ei}(x)=\\operatorname{PV}\\int_{-\\infty}^x\\frac{e^t}{t}\\,dt,\\quad x\\ne0"
+    ]
+  },
+  "LambertW": {
+    "example": "LambertW(e)",
+    "lines": [
+      "w=W_k(z)\\implies we^w=z",
+      "W(z)=W_0(z),\\quad k\\in\\mathbb Z"
+    ]
+  },
+  "besselj": {
+    "example": "besselj(0,1)",
+    "lines": [
+      "J_\\nu(x)=\\sum_{k=0}^\\infty\\frac{(-1)^k(x/2)^{2k+\\nu}}{k!\\,\\Gamma(k+\\nu+1)}"
+    ]
+  },
+  "bessely": {
+    "example": "bessely(0,1)",
+    "lines": [
+      "Y_\\nu(x)=\\frac{J_\\nu(x)\\cos(\\pi\\nu)-J_{-\\nu}(x)}{\\sin(\\pi\\nu)},\\quad\\nu\\notin\\mathbb Z",
+      "Y_n(x)=\\lim_{\\nu\\to n}Y_\\nu(x),\\quad n\\in\\mathbb Z"
+    ]
+  },
+  "besseli": {
+    "example": "besseli(0,1)",
+    "lines": [
+      "I_\\nu(x)=\\sum_{k=0}^\\infty\\frac{(x/2)^{2k+\\nu}}{k!\\,\\Gamma(k+\\nu+1)}"
+    ]
+  },
+  "besselk": {
+    "example": "besselk(0,1)",
+    "lines": [
+      "K_\\nu(x)=\\int_0^\\infty e^{-x\\cosh t}\\cosh(\\nu t)\\,dt",
+      "x>0"
+    ]
+  },
+  "polylog": {
+    "example": "polylog(2,1/2)",
+    "lines": [
+      "\\operatorname{Li}_s(z)=\\sum_{k=1}^\\infty\\frac{z^k}{k^s},\\quad |z|<1"
+    ]
+  },
+  "factorial": {
+    "example": "factorial(6)",
+    "lines": [
+      "n!=\\prod_{k=1}^n k,\\quad 0!=1"
+    ]
+  },
+  "subfact": {
+    "example": "subfact(6)",
+    "lines": [
+      "!n=n!\\sum_{k=0}^n\\frac{(-1)^k}{k!}"
+    ]
+  },
+  "doublefact": {
+    "example": "doublefact(9)",
+    "lines": [
+      "n!!=n(n-2)(n-4)\\cdots",
+      "0!!=1,\\quad 1!!=1"
+    ]
+  },
+  "multifact": {
+    "example": "multifact(10,3)",
+    "lines": [
+      "n!_{(k)}=\\prod_{j=0}^{\\lfloor(n-1)/k\\rfloor}(n-jk),\\quad k\\ge1"
+    ]
+  },
+  "comb": {
+    "example": "comb(8,3)",
+    "lines": [
+      "\\binom nk=\\frac{n!}{k!(n-k)!},\\quad 0\\le k\\le n"
+    ]
+  },
+  "perm": {
+    "example": "perm(8,3)",
+    "lines": [
+      "P(n,k)=\\frac{n!}{(n-k)!},\\quad 0\\le k\\le n"
+    ]
+  },
+  "count": {
+    "example": "count(2,2,5)",
+    "lines": [
+      "\\operatorname{count}(x_1,\\ldots,x_n)=\\sum_{i=1}^n 1=n"
+    ]
+  },
+  "mean": {
+    "example": "mean(2,4,6)",
+    "lines": [
+      "\\bar x=\\frac1n\\sum_{i=1}^n x_i"
+    ]
+  },
+  "median": {
+    "example": "median(2,4,6)",
+    "lines": [
+      "x_{(1)}\\le\\cdots\\le x_{(n)}",
+      "\\operatorname{Med}=\\frac{x_{(\\lfloor(n+1)/2\\rfloor)}+x_{(\\lceil(n+1)/2\\rceil)}}2"
+    ]
+  },
+  "variance": {
+    "example": "variance(2,4,6)",
+    "lines": [
+      "\\sigma^2=\\frac1n\\sum_{i=1}^n(x_i-\\bar x)^2"
+    ]
+  },
+  "stdev": {
+    "example": "stdev(2,4,6)",
+    "lines": [
+      "\\sigma=\\sqrt{\\frac1n\\sum_{i=1}^n(x_i-\\bar x)^2}"
+    ]
+  },
+  "samplevar": {
+    "example": "samplevar(2,4,6)",
+    "lines": [
+      "s^2=\\frac1{n-1}\\sum_{i=1}^n(x_i-\\bar x)^2,\\quad n>1"
+    ]
+  },
+  "samplesd": {
+    "example": "samplesd(2,4,6)",
+    "lines": [
+      "s=\\sqrt{\\frac1{n-1}\\sum_{i=1}^n(x_i-\\bar x)^2},\\quad n>1"
+    ]
+  }
+}

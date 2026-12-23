@@ -1,4 +1,4 @@
-# Math Solver 1.0.0 architecture
+# Math Solver 1.1.0 architecture
 
 ## Follow one expression
 
@@ -19,21 +19,30 @@ The former top-level Python entry points `assets.mathcore`, `assets.math_engine`
 | --- | --- |
 | Engine | JSON boundary, worker lifecycle, operation dispatch, shared result formatting |
 | Parser | Symbol and function registries, LaTeX, tokenization, AST visitor and evaluation |
-| Algebra | Expression transforms and complex numbers |
+| Algebra | Expression transforms, simultaneous variable substitution, function calls and complex numbers |
+| Guide | Searchable examples, calculator definitions and rendered formulas for both platforms |
 | Calculus | Derivative, integral, limit and ODE strategies and their input forms |
 | Relations | Forms, equation strategies, numerical fallback, inequalities and linear regions |
 | Matrices | Matrix editor and per-request matrix calculations |
 | Graph | Canvas, gestures, expression validation and cached sampling |
 | Statistics | Counting, descriptive statistics, distributions, regression, charts and formula reference |
-| UI | Application startup, mode registry, input strategies, keyboard, guide and result display |
+| UI | Application startup, mode registry, input strategies, keyboard, shared formula rendering and result display |
 | Languages | Translator and UTF-8 JSON dictionaries |
 | Vendor | Offline Pyodide, MathLive, fonts, jStat and their licenses |
 
 The JavaScript statistics lab computes locally. Each view owns its controls and captures one mode's state. `StatisticsLab` caches inputs by mode. Its views share rendering helpers from `widgets.js`. Python's exact counting and summary functions are separate from the JavaScript numeric models.
 
+## Calculate with variables
+
+[Calculate](assets/Algebra/substitution.py) splits the normalized input at the first semicolon. The assignment reader treats commas and semicolons at depth zero as separators. Each right-hand side is evaluated in the original scope. The parser overlays the resulting bindings on a local symbol table before evaluating calls, so `comb(n,k); n=5, k=3` supplies integers to the counting function. The shared symbol registry stays unchanged. Equation and system modes keep their own syntax.
+
+`FunctionTrace` wraps the evaluator for one calculation. It records each canonical function before the result reaches the UI, even if simplification leaves only a number. The worker sends the registry names and aliases at startup. [FunctionReference](assets/Guide/reference.js) looks up the same definitions for the guide and calculation results. [FormulaView](assets/UI/formula-view.js) renders LaTeX for both the calculator and statistics lab.
+
 ## Add a parser function
 
 Start in [catalog.py](assets/Parser/catalog.py). Add a [FunctionSpec](assets/Parser/registry.py) to the appropriate group. Specify aliases, allowed argument counts, angle conversion and optional real-domain constraints. A function's aliases resolve to the same specification. Duplicate names fail during registry construction.
+
+For a new built-in function, add its canonical name, runnable example and LaTeX lines in [functions.json](assets/Guide/functions.json) and its `fn.<name>` label to both language files. [Reference tests](tests/test_substitution.py) check every example and alias against the actual registry.
 
 For an isolated extension, build a new registry and inject it into an engine. The existing registry remains unchanged.
 

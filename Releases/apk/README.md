@@ -4,12 +4,14 @@ All APKs in this folder use the same signing key. You can install a newer versio
 
 ## Latest release
 
-[Math 1.0.0](Math-1.0.0.apk) requires Android 8.0 or later. It uses the same package name (`am.vahag.math`) and signing certificate as 0.5.1. The Android version code increased from 9 to 10.
+[Math 1.1.0](Math-1.1.0.apk) requires Android 8.0 or later. It uses the same package name (`am.vahag.math`) and signing certificate as 1.0.0. The Android version code increased from 10 to 11.
 
-SHA-256 of `Math-1.0.0.apk`
+In **Calculate**, try `comb(n,k); n=5, k=3` or `gamma(5)`. The function guide now displays formulas on Android and Windows. Search for a function name or alias, then tap an example to insert it.
+
+SHA-256 of `Math-1.1.0.apk`
 
 ```text
-e93bc7c7287f1e6f0a02faacbdeb65cc0897de99ef102fa326ef282e2cd0ef30
+437872f9f353cf866acbac91baa56e2af296cecaa6bf9e3ebe65bca011ebd75c
 ```
 
 ## Release history
@@ -25,7 +27,8 @@ e93bc7c7287f1e6f0a02faacbdeb65cc0897de99ef102fa326ef282e2cd0ef30
 | 0.4.0     | Complex numbers, Greek and Latin variables, numerical root finding and a searchable Windows function guide              | [Math-0.4.0.apk](Math-0.4.0.apk)     |
 | 0.5.0     | Counting, probability, statistics, 14 distributions, 9 regression models and clipboard support                          | [Math-0.5.0.apk](Math-0.5.0.apk)     |
 | 0.5.1     | Symbolic formulas for distributions, regression and statistics, with LaTeX copying                                      | [Math-0.5.1.apk](Math-0.5.1.apk)     |
-| **1.0.0** | Expanded parser with inverse hyperbolic functions and aliases, modular Python and JavaScript, offline language files    | **[Math-1.0.0.apk](Math-1.0.0.apk)** |
+| 1.0.0     | Expanded parser with inverse hyperbolic functions and aliases, modular Python and JavaScript, offline language files    | [Math-1.0.0.apk](Math-1.0.0.apk)     |
+| **1.1.0** | Multiple variable assignments, symbolic function reference, Android guide, `avg` and `count`                           | **[Math-1.1.0.apk](Math-1.1.0.apk)** |
 
 ## Installing
 

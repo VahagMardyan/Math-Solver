@@ -33,7 +33,8 @@ class PythonRuntime {
   async start() {
     const py = await loadPyodide({ indexURL: runtimeRoot.href })
     await Promise.all([py.loadPackage(['mpmath', 'sympy']), this.installModules(py)])
-    py.runPython('from assets.Engine.application import solve_input, sample')
+    py.runPython('from assets.Engine.application import application, solve_input, sample')
+    this.functions = JSON.parse(py.runPython('application.function_names()'))
     this.solve = py.globals.get('solve_input')
     this.sample = py.globals.get('sample')
   }
@@ -57,7 +58,7 @@ runtime.start().then(() => {
       self.postMessage({ error: 'invalid' })
     }
   }
-  self.postMessage({ ready: true })
+  self.postMessage({ ready: true, functions: runtime.functions })
 }).catch(error => {
   console.error(error)
   self.postMessage({ error: 'failed' })

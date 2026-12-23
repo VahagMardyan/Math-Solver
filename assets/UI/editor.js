@@ -80,5 +80,13 @@ export class Editor {
     return field
   }
   key(k) { this.input.press(this.field, k) }
+  insertExample(code) {
+    if (this.input === this.output) {
+      const latex = code.replace(/([A-Za-z][A-Za-z0-9]+)\(/g, '\\operatorname{$1}(')
+        .replace(/\bpi\b/g, '\\pi ').replace(/\*/g, '\\times ')
+      this.field.insert(latex, {format: 'latex'})
+      this.field.dispatchEvent(new Event('input'))
+    } else this.field.insert(code)
+  }
   letter(c) { this.field.focus(); this.input.letter(this.field, c) }
 }

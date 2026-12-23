@@ -1,7 +1,8 @@
 import { $, node } from './dom.js'
 
 export class ResultView {
-  constructor(editor, clipboard, t) {
+  constructor(editor, clipboard, t, formulas) {
+    this.formulas = formulas
     this.editor = editor
     this.clipboard = clipboard
     this.t = t
@@ -9,6 +10,7 @@ export class ResultView {
 
   clear() {
     $('chart').hidden = $('result').hidden = true
+    $('calculationFormulas').replaceChildren()
     this.last = null
   }
 
@@ -21,6 +23,7 @@ export class ResultView {
     if (data.error || data.message) $('answer').textContent = this.t(data.error || data.message)
     else if (!data.graph) this.editor.math($('answer'), data.result, true)
     this.showNotes(data.notes || [])
+    this.formulas.render($('calculationFormulas'), data.functions)
   }
 
   showNotes(notes, start = 0) {

@@ -1,4 +1,5 @@
 import { $, node } from '../UI/dom.js'
+import { matrixFormulas } from './formulas.js'
 const groups = [
   ["matrixGroup.arithmetic",["mul","reverse","add","sub","trans","scale","divide","power","had","kron","comm","squareEach"]],
   ["matrixGroup.matrixProperties",["det","inv","pinv","rank","trace","minor","cofactor","adj","gram","expM"]],
@@ -17,7 +18,8 @@ export class MatrixEditor {
     this.state = {...defaults(),A:[['',''],['','']],B:[['',''],['','']],scalar:''}
   }
   guides() {
-    return groups.flatMap(([, ids]) => ids.map(id => [this.t('matrix.' + id), 'guide.matrix', 'matrix', id]))
+    return groups.flatMap(([, ids]) => ids.map(id =>
+      [this.t('matrix.' + id), 'guide.matrix', 'matrix', id, [matrixFormulas[id]]]))
   }
   setup(mode, reset = false) {
    let mx = this.state

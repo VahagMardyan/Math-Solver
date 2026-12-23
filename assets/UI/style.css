@@ -512,7 +512,8 @@ input.typed:focus {
     top: 0;
     bottom: 0;
     background: white;
-    padding: 18px;
+    padding: 0 18px 18px;
+    overscroll-behavior: contain;
     width: min(355px, 100vw);
     overflow: auto;
     z-index: 20;
@@ -529,13 +530,42 @@ input.typed:focus {
     margin: 10px 0
 }
 
+.guideHeader {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: white;
+    padding-top: 12px
+}
+
+#helper > small, #guide .aliases {
+    display: block;
+    margin-bottom: 5px
+}
+
+#guide > div {
+    border-bottom: 1px solid #dce9ec;
+    padding-bottom: 9px
+}
+
+.guideFormulas {
+    min-height: 36px;
+    background: #f5f9fa;
+    padding: 0 8px;
+    border-radius: 8px
+}
+
+#guide .texLine {
+    font-size: 16px
+}
+
 #guide button {
     display: block;
     text-align: left;
     width: 100%;
     border-radius: 0;
-    border-bottom: 1px solid #e1eaee;
-    padding: 11px 5px
+    overflow-wrap: anywhere;
+    padding: 10px 5px 5px
 }
 
 #guide code {
@@ -552,6 +582,29 @@ input.typed:focus {
 #closeHelp {
     font-size: 23px;
     padding: 1px 8px
+}
+
+#calculationFormulas {
+    margin-top: 12px;
+    color: #102e43
+}
+
+#result #calculationFormulas .copyBtn, #calculationFormulas summary {
+    color: #08695f;
+    background: #e1f2ed
+}
+
+body:not(.desktop) #helpToggle {
+    width: 100%
+}
+
+@media(max-width:959px) {
+    body.hasGuide {
+        overflow: hidden
+    }
+    #helper {
+        width: 100%
+    }
 }
 
 @media(min-width:960px) {
@@ -1071,7 +1124,7 @@ button.copyBtn {
 }
 
 /* Symbolic formulas share the same layout in the reference and results. */
-.formulaBook {
+.formulaBook, #calculationFormulas {
     background: #f5f9fa;
     border: 1px solid #e3edef;
     border-radius: 12px;

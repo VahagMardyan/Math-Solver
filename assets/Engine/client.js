@@ -16,6 +16,7 @@ export class SolverClient {
       if (this.worker !== worker) return
       if (data.view) return this.onPlot(data)
       if (data.error === 'failed') return this.setState('failed')
+      if (data.ready && data.functions) this.onFunctions?.(data.functions)
       this.setState('ready')
       if (!data.ready) this.onResult(data)
     }

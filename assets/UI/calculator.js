@@ -4,13 +4,14 @@ import { Keyboard } from './keyboard.js'
 import { FormControls } from './controls.js'
 import { ResultView } from './results.js'
 import { Clipboard } from './clipboard.js'
-import { FunctionGuide } from './desktop.js'
+import { FunctionGuide } from '../Guide/guide.js'
+import { CalculationFormulas } from '../Guide/reference.js'
 import { GraphView } from '../Graph/graph.js'
 import { MatrixEditor } from '../Matrices/matrices.js'
 import { StatisticsLab } from '../Statistics/lab.js'
 
 export class Calculator {
-  constructor({locale, client, desktop, storage, probability, regression, modes}) {
+  constructor({locale, client, desktop, storage, probability, regression, modes, reference}) {
     Object.assign(this, {locale, client, desktop, storage})
     const {t} = locale
     this.unit = storage.getItem('unit') === 'deg' ? 'deg' : 'rad'
@@ -23,16 +24,18 @@ export class Calculator {
     this.keyboard = new Keyboard(this.editor, t)
     this.matrices = new MatrixEditor(this.editor, t)
     const clipboard = new Clipboard(t)
-    this.results = new ResultView(this.editor, clipboard, t)
+    this.results = new ResultView(this.editor, clipboard, t, new CalculationFormulas(reference, clipboard, t))
     this.graph = new GraphView($('plot'), data => client.sample({...data, unit: this.unit}))
     this.lab = new StatisticsLab({
       root: $('lab'), editor: this.editor, locale, clipboard, probability, regression,
       navigate: mode => this.navigate(mode)
     })
-    if (desktop) {
-      this.guide = new FunctionGuide(locale,
-        () => [...this.lab.guides(), ...this.matrices.guides()],
-        (...args) => this.choose(...args), this.editor)
+    this.guide = new FunctionGuide(locale, reference, desktop,
+      () => [...this.lab.guides(), ...this.matrices.guides()],
+      (...args) => this.choose(...args), this.editor)
+    client.onFunctions = names => {
+      reference.names = names
+      this.guide.render()
     }
   }
 
@@ -58,7 +61,7 @@ export class Calculator {
     this.showUnit()
     this.setup()
     this.translate()
-    this.guide?.mount()
+    this.guide.mount()
     this.client.start()
   }
 
@@ -78,7 +81,7 @@ export class Calculator {
       }
     } else {
       if (this.lab.view) this.navigate('calc')
-      this.editor.field.insert(code)
+      this.editor.insertExample(code)
     }
     this.editor.field.focus()
   }
@@ -135,7 +138,7 @@ export class Calculator {
     $('language').value = this.locale.language
     if (this.modes.get(this.mode).matrix) this.matrices.draw()
     if (this.lab.view) this.lab.build()
-    this.guide?.render()
+    this.guide.render()
     this.keyboard.render()
     this.status()
     if (this.results.last) this.render(this.results.last, true)

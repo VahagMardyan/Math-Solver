@@ -134,8 +134,8 @@ class FactorialNotation:
 
     def _operand_start(self, out):
         if out[-1] != ")":
-            if not re.fullmatch(Tokenizer.NUMBER, out[-1]):
-                raise ValueError("Expected integer before factorial")
+            if out[-1] in self.functions or not (out[-1].isalpha() or re.fullmatch(Tokenizer.NUMBER, out[-1])):
+                raise ValueError("Expected a value before factorial")
             return len(out) - 1
         depth = 0
         for i in range(len(out) - 1, -1, -1):

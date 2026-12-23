@@ -3,6 +3,9 @@ import { readFile } from 'node:fs/promises'
 import { Translator } from '../assets/Languages/translator.js'
 import { SolverClient } from '../assets/Engine/client.js'
 import { defaultModes } from '../assets/UI/modes.js'
+import { FunctionReference } from '../assets/Guide/reference.js'
+import { examples } from '../assets/Guide/examples.js'
+import { MatrixEditor } from '../assets/Matrices/matrices.js'
 
 const locales = {}
 for (const code of ['en', 'hy']) {
@@ -17,6 +20,17 @@ assert.equal(t('go'), 'Calculate')
 language.select('hy')
 assert.equal(t('go'), 'Հաշվել')
 assert.equal(t('unknownKey'), 'unknownKey')
+
+const entries = JSON.parse(await readFile(new URL('../assets/Guide/functions.json', import.meta.url), 'utf8'))
+const reference = new FunctionReference(entries)
+for (const [, key, , , lines] of [...reference.entries(''), ...examples, ...new MatrixEditor(null, t).guides()]) {
+  assert.ok(language.has(key), key)
+  if (lines) assert.ok(lines.every(line => typeof line === 'string' && line.trim()), key)
+}
+reference.names = {asec: ['arcsec']}
+assert.ok([...reference.entries('arcsec')].some(([code]) => code === 'arcsec(2)'))
+assert.equal(reference.rows([{name: 'gamma', integer: 5, value: '24'}], t)[0].at(-1),
+             '\\Gamma(5)=4!=4\\cdot 3\\cdot 2\\cdot 1=24')
 
 const modes = defaultModes()
 for (const key of modes.keys()) assert.ok(language.has(key), key)

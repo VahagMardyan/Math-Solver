@@ -68,6 +68,33 @@ async function check(browser, mobile) {
   await select('language', 'en')
   assert.equal(await page.textContent('#go'), 'Calculate')
   await select('mode', 'calc')
+  if (mobile) await click('helpToggle')
+  const invalid = await page.evaluate(async () => {
+    const {examples} = await import('/Guide/examples.js')
+    const {matrixFormulas} = await import('/Matrices/formulas.js')
+    const definitions = await (await fetch('/Guide/functions.json')).json()
+    const lines = [...Object.values(definitions).flatMap(entry => entry.lines),
+      ...examples.flatMap(example => example[4] || []), ...Object.values(matrixFormulas)]
+    return lines.filter(line => MathLive.validateLatex(line).length)
+  })
+  assert.deepEqual(invalid, [])
+  await page.fill('#searchHelp', 'gamma')
+  await page.waitForSelector('#guide .texLine [data-latex]')
+  await page.locator('#guide button').first().click()
+  assert.equal(await answer(), '24')
+  const formulas = page.locator('#calculationFormulas')
+  assert.ok((await formulas.locator('[data-latex]').first().getAttribute('data-latex')).includes('\\int'))
+  assert.ok((await formulas.locator('[data-latex]').last().getAttribute('data-latex')).endsWith('=24'))
+  await select('language', 'hy')
+  assert.ok((await formulas.textContent()).includes('Գամմա'))
+  for (const [query, result] of [['comb(n', '10'], ['avg', '4'], ['count(', '3']]) {
+    if (mobile) await click('helpToggle')
+    await page.fill('#searchHelp', query)
+    await page.locator('#guide button').first().click()
+    assert.equal(await answer(), result)
+    await select('mode', 'calc')
+  }
+  await select('language', 'en')
   if (!mobile) {
     await page.fill('#searchHelp', 'arcsec')
     await page.locator('#guide button').first().click()

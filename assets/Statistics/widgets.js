@@ -1,4 +1,5 @@
 import { node } from '../UI/dom.js'
+import { FormulaView } from '../UI/formula-view.js'
 import { LabChart } from './labchart.js'
 
 // A render captures its own form state. Old inputs never write to the new view.
@@ -52,24 +53,8 @@ export function createWidgets(lab) {
     copyButton(header, lines.join('\n'), t('copyAll'))
     formulas(card, group)
   }
-  function equation(parent, row, primary = false) {
-    const [caption, ...tex] = row
-    const wrap = box(parent, primary ? 'formulaLead' : 'formulaRow')
-    const head = box(wrap, 'formulaHeader')
-    el(head, 'span', '', caption)
-    const latex = tex.length === 1 ? tex[0] : '\\begin{gathered}' + tex.join('\\\\') + '\\end{gathered}'
-    const copy = copyButton(head, latex, 'LaTeX')
-    copy.title = t('lab.copyLaTeX')
-    copy.setAttribute('aria-label', copy.title + ' · ' + caption)
-    for (const line of tex) {
-      const block = box(wrap, 'texLine')
-      // Render only our bundled formulas. Static math also includes accessible MathML.
-      if (window.MathLive?.renderMathInElement) {
-        block.textContent = '$$' + line + '$$'
-        MathLive.renderMathInElement(block)
-      } else block.textContent = line
-    }
-  }
+  const view = new FormulaView(t, copyButton)
+  const equation = view.equation.bind(view)
   function showGroup(parent, [, rows, note], lead) {
     parent.replaceChildren()
     if (note) info(parent, note)
