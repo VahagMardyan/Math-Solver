@@ -2,7 +2,7 @@ importScripts('pyodide.js')
 async function init(){
  const py=await loadPyodide({indexURL:new URL('.',location.href).href})
  await py.loadPackage(['mpmath','sympy'])
- py.runPython(await (await fetch('mathcore.py')).text())
+ py.runPython(await (await fetch('mathcore.py?steps=desc',{cache:'no-store'})).text())
  const solve=py.globals.get('solve_input'), sample=py.globals.get('sample')
  onmessage=({data:d})=>{
   try{

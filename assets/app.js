@@ -48,10 +48,10 @@ function setup(example=false){
   label(c,'order')
   const n=node(m==='diff'?'input':'select',c);n.id='order'
   if(m==='diff'){
-   n.type='number';n.min=1;n.max=1000;n.value=3;variable(c);n.oninput=invalidate
+   n.type='number';n.min=1;n.max=1000;n.value=1;variable(c);n.oninput=invalidate
   }else{
    for(let j=1;j<=12;j++)n.add(new Option(j,j))
-   n.value=2
+   n.value=1
    function rows(example=false){
     invalidate();a.replaceChildren();label(a,'limits')
     for(let j=0;j<+n.value;j++){
@@ -116,10 +116,23 @@ function render(d){
  $('answer').replaceChildren();$('notes').replaceChildren()
  if(d.error||d.message)$('answer').textContent=t(d.error||d.message)
  else if(!d.graph)math($('answer'),d.result,true)
- for(let [k,v,s] of d.notes||[]){
-  node('div',$('notes'),t(k)+(s?' '+s:''))
-  if(v)math($('notes'),v,true)
+ const notes=d.notes||[]
+ let index=0
+ function showNotes(){
+  // Avoid mounting hundreds of math fields at once for high derivatives.
+  const end=notes[0]?.[0]==='step'?Math.min(index+20,notes.length):notes.length
+  while(index<end){
+   const [k,v,s]=notes[index++]
+   node('div',$('notes'),t(k)+(s?' '+s:''))
+   if(v)math($('notes'),v,true)
+  }
+  if(index<notes.length){
+   const more=node('button',$('notes'),t('moreSteps'))
+   more.type='button'
+   more.onclick=()=>{more.remove();showNotes()}
+  }
  }
+ showNotes()
  if(request?.mode==='matrix')mxResult(d)
 }
 function status(){
@@ -135,7 +148,7 @@ function translate(){
 }
 function boot(){
  busy=ready=failed=false;status()
- worker=new Worker('worker.js')
+ worker=new Worker('worker.js?steps=desc')
  worker.onerror=()=>{failed=true;status()}
  worker.onmessage=({data:d})=>{
   if(d.view){plotData(d);return}

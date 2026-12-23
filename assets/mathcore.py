@@ -252,8 +252,13 @@ def solve_input(raw):
             n=int(req['order'])
             if not 1<=n<=1000:raise ValueError()
             v=letters[req['variable']]
-            ans=s.diff(a,v,n)
-            note('derived',s.latex(s.Derivative(a,(v,n),evaluate=False)))
+            ans=a
+            for order in range(1,n+1):
+                if ans!=0:
+                    ans=s.diff(ans,v)
+                if order<n:
+                    note('step',s.latex(ans),f'{order} ({v})')
+            notes.reverse()
         elif mode=='integral':
             specs=req['limits']
             if not 1<=len(specs)<=12:raise ValueError()
@@ -266,7 +271,9 @@ def solve_input(raw):
                     if v in l.free_symbols|r.free_symbols:return json.dumps(dict(error='boundsError'))
                     ans=s.integrate(ans,(v,l,r))
                 else:ans=s.integrate(ans,v)
-                if i<min(3,len(specs)-1):note('after',s.latex(ans),var)
+                if i<len(specs)-1:
+                    note('step',s.latex(ans),f'{i+1} ({var})')
+            notes.reverse()
             if not specs[-1][1] and not ans.has(s.Integral):
                 if len(specs)==1 and not a.free_symbols-{v}:suffix='+C'
                 elif all(item==[specs[0][0],'',''] for item in specs) and not a.free_symbols-{v}:
