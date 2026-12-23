@@ -1,0 +1,196 @@
+*{box-sizing:border-box}
+body{margin:0;background:#eff3f5;color:#122d43;font:15px system-ui}
+main{width:min(100%,620px);margin:auto;padding:12px}
+header,.row{display:flex;align-items:center;gap:7px}
+header{font-size:22px;font-weight:700;margin:2px 0 14px}
+header b{font:26px Georgia;padding:2px 10px;background:#102c41;color:#88efcf;border-radius:11px}
+header select{margin-left:auto;font-size:14px}
+small{font:12px/1.5 system-ui;color:#507081}
+button,select,input{min-width:0;border:none;background:#fff;color:inherit;border-radius:11px;font:inherit;padding:10px}
+button{cursor:pointer;touch-action:manipulation}
+button:active{filter:brightness(.88)}
+#mode{flex:1;font-weight:600}
+#example,#tabs button,#chart button,#config button{background:#dce7ed;font-size:13px;padding:11px}
+#panel{margin:10px 0;background:white;padding:10px;border-radius:16px}
+#config:not(:empty){margin-bottom:7px;flex-wrap:wrap;font-size:13px}
+#config input,#config select,#extra select{background:#eff4f6;padding:8px}
+input{width:74px}
+math-field{display:block;min-width:0;width:100%;background:white;border:1px solid #dce6ec;border-radius:11px;font-size:25px;padding:7px;--caret-color:#087568;--selection-background-color:#b7efe2;--primary:#007964;--placeholder-color:#008674}
+math-field:focus-within{outline:2px solid #108574}
+math-field::part(virtual-keyboard-toggle),math-field::part(menu-toggle){display:none}
+#extra math-field,.matrix math-field{font-size:19px;padding:1px}
+#extra .row{margin-top:7px}
+#extra{max-height:225px;overflow:auto}
+#extra small{display:block;margin:6px 0}
+#expr{overflow:auto}
+.matrix{display:grid;gap:5px;max-height:248px;padding:4px}
+.matrix math-field{text-align:center}
+section{background:#112f43;color:white;padding:12px;border-radius:16px;margin:10px 0;overflow-wrap:anywhere}
+section small{color:#9aead6}
+section math-field{background:transparent;color:white;border:none;padding:0;font-size:24px;overflow:auto}
+#notes{font-size:13px;color:#d2e3ec;line-height:1.6}
+#notes math-field{font-size:18px}
+#tabs button{flex:1;padding:9px 1px}
+#tabs button.on,#go{background:#087768;color:white}
+#keys{margin:7px 0;display:grid;gap:5px;grid-template-columns:repeat(6,1fr)}
+#keys button{padding:0;height:clamp(40px,6.4vh,55px);font:21px Georgia}
+#keys .op{background:#dae7ec;color:#154357}
+#keys .fn{font-size:17px}
+#keys .clear{color:#b3452d}
+#go{width:100%;padding:13px;font-weight:600}
+#go:disabled{opacity:.7}
+#chart{background:white;color:#113349}
+#chart small{color:#507081}
+#coords{flex:1;font:14px monospace}
+#plot{display:block;width:100%;height:clamp(245px,43vh,410px);touch-action:none}
+#chart button{font:20px system-ui;padding:4px 14px}
+#expr:not(.matrix) math-field{border:none}
+#expr:not(.matrix) math-field:focus-within{outline:none}
+#panel:focus-within{box-shadow:0 0 0 2px #109582}
+#keys button.arrow{background:#c3dfdc;color:#0b5048;font:23px system-ui}
+#angles{display:flex;background:#dce7ed;border-radius:11px;padding:3px;margin-left:auto}
+#angles button{background:none;font:600 13px system-ui;padding:9px 10px;border-radius:9px}
+#angles button[aria-pressed=true]{background:#087768;color:white}
+header select{margin-left:0;padding-inline:6px}
+@media(max-width:370px){header{gap:4px;font-size:18px}header b{font-size:21px;padding:4px 7px}#angles button{padding-inline:7px}header select{font-size:13px}}
+#config #mxOp{width:100%;font-size:15px;font-weight:600;color:#073f41;background:#dff2ee;padding:11px}
+.mxTabs,.mxTools{width:100%}
+#config .mxTabs button{flex:1;padding:9px 2px}
+#config .mxTabs .chosen{background:#087768;color:white}
+#config .mxTools select{font-size:14px;padding:7px}
+#mxFill{flex:1;margin-left:auto}
+#config .mxTools b{color:#087768}
+#expr.matrix{border-inline:2px solid #5c7d8a;border-radius:5px}
+#expr.matrix math-field{min-height:39px}
+.mxBottom,.mxReuse{justify-content:space-between}
+.mxBottom button,.mxReuse button{padding:7px 12px;font-size:13px;color:#075852;background:#dff2ee}
+.mxReuse{margin-top:9px}
+.mxReuse small{margin-right:auto}
+#answer math-field{max-height:55vh;overflow:auto}
+#answer{overflow:auto}
+#tabs{gap:4px}
+#tabs button{font-size:12px;white-space:nowrap}
+#tabs button:nth-child(2){flex:1.4}
+.alphaBar,.alphabetTip{grid-column:1/-1}
+.alphaBar{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+#keys .alphaBar button{font:600 15px system-ui;background:#dce7ed;color:#154357}
+#keys .alphaBar button.active{color:white;background:#087768}
+#config #zop,#config #domain{flex:1}
+#config #method{max-width:42%}
+#extra summary{cursor:pointer;color:#076a5e;padding:5px 0;font-size:14px}
+#extra details math-field{font-size:17px}
+@media(max-width:360px){#tabs button{font-size:11px}}
+#deskTools:not([hidden]){display:flex;gap:8px;margin:12px 0}
+#deskTools button{background:#dfe9ee;color:#15565c;font-size:14px}
+.desktop:not(.showPad) #keys,.desktop:not(.showPad) #tabs{display:none}
+input.typed{display:block;width:100%;min-width:0;font:20px/1.5 monospace;border:1px solid #d1e1e4;padding:11px}
+input.typed:focus{outline:2px solid #087768}
+.matrix input.typed,#extra input.typed{font-size:16px;padding:8px}
+#helper{position:fixed;right:0;top:0;bottom:0;background:white;padding:18px;width:min(355px,100vw);overflow:auto;z-index:20;box-shadow:-4px 0 30px #102d4312}
+#helper .row{justify-content:space-between}
+#helper input{width:100%;background:#eff4f6;margin:10px 0}
+#guide button{display:block;text-align:left;width:100%;border-radius:0;border-bottom:1px solid #e1eaee;padding:11px 5px}
+#guide code{display:block;color:#006b61;font-size:15px}
+#guide button:hover,#guide button:focus{background:#eff9f6}
+#closeHelp{font-size:23px;padding:1px 8px}
+@media(min-width:960px){.hasGuide{padding-right:355px}.desktop main{max-width:800px;padding:32px 22px}.desktop #panel{padding:20px}}
+#expr.sysField math-field{font-size:21px} .desktop #expr:not(.matrix){overflow:visible}
+[hidden]{display:none!important}
+.labOpen #panel,.labOpen #pad,.labOpen #padToggle,.labOpen #angles,.labOpen #chart,.labOpen #result{display:none!important}
+#copied{position:fixed;bottom:5%;left:50%;transform:translateX(-50%);background:#0a6458;color:white;border-radius:18px;padding:10px 20px;z-index:100;box-shadow:0 3px 24px #05222f40;pointer-events:none}
+#copyActions{float:right;display:flex;gap:5px;margin-bottom:4px}
+#answer,#plot{clear:both}
+button.copyBtn{background:#eaf2f5;color:#21556a;font:600 12px system-ui;padding:7px 10px;border-radius:9px;white-space:nowrap}
+#result .copyBtn,.labHero .copyBtn,.chance .copyBtn{background:#ffffff1c;color:#acf5db}
+#chart #copyActions .copyBtn{font:600 12px system-ui}
+#lab{font-size:14px}
+#lab input,#lab textarea,#lab select{min-width:0;max-width:100%;color:#13374c;font:15px system-ui;border:1px solid #dbe6e9;outline-color:#0b8171;background:#f6f9fa;border-radius:10px}
+#lab input,#lab textarea{width:100%;padding:9px}
+#lab textarea{resize:vertical;min-height:76px;line-height:1.45}
+#lab input::placeholder{color:#536e79;opacity:1}
+#lab select{padding:10px 6px;width:100%}
+#lab .labCard>.labSel:first-child{background:#e2f3ef;color:#0f544e;border-color:transparent;font-weight:600}
+.labCard,.metricPanel,.labHero{background:white;border-radius:17px;padding:14px;margin:11px 0}
+.labCard>*+*,.labHero>*+*{margin-top:10px}
+.labHead,.plotControls,.metric,.segmented,.labFields,.probControls,.chance,.paramRow,.labTiles{display:flex;align-items:center;gap:8px}
+.labHead,.metric,.chance{justify-content:space-between}
+.labHead{flex-wrap:wrap}
+.labFields,.probControls{align-items:end;flex-wrap:wrap}
+.labFields>*,.probControls>*{flex:1 0 62px}
+#lab .labFields select{flex:1 0 89px;font-size:13px;height:40px}
+#lab .probControls select{flex:1.7 0 117px;font-size:14px;height:41px}
+.labInput{min-width:0;display:block}
+.labInput span{display:block;font-size:12px;color:#325769;font-weight:600;margin-bottom:4px}
+#lab .paramRow label{display:grid;flex:0 0 112px;grid-template-columns:24px 1fr;align-items:center}
+.paramRow label span{font-size:16px;margin:0}
+#lab .paramRow input{padding:6px}
+#lab input.labSlider{padding:0;border:none;accent-color:#087768;background:transparent;width:100%;height:25px}
+.labFormula{overflow:auto}
+.labFormula math-field{font-size:20px;background:none;border:none;padding:0}
+#lab small{font-size:12px;line-height:1.5}
+.labInfo{display:block}
+#lab .action,.segmented .selected{background:#087768;color:white}
+#lab .action{padding:12px 16px;flex:1;font-weight:600}
+.subtle,.segmented button,.plotControls button{background:#e8f0f4;color:#16485d;font-size:13px;padding:10px}
+.segmented button{flex:1;padding:9px 3px}
+.chance,.labHero{background:#103549;color:white;border-radius:14px;padding:13px;flex-wrap:wrap}
+.chance b{font-size:19px;font-variant-numeric:tabular-nums}
+.chance span,.labHero small{color:#97ead3}
+.labHero math-field{color:white}
+.labWarning{font-size:13px;color:#933b1a;background:#fff1e5;border-radius:10px;padding:9px}
+.bigValue{font:600 26px system-ui;overflow-wrap:anywhere}
+.longNumber{font:16px/1.5 monospace;max-height:200px;overflow:auto}
+.labPlot canvas{display:block;width:100%;height:clamp(225px,31vh,335px);touch-action:none;cursor:crosshair}
+.plotControls strong{flex:1;font-size:14px}
+.plotControls button{font:19px system-ui;padding:4px 10px}
+.labPlot output{display:block;text-align:center;background:#ecf6f4;padding:8px;border-radius:8px;color:#04554b;font:13px/1.4 monospace;margin-bottom:6px}
+.metricPanel .labHead{margin-bottom:8px}
+.metric,.compare{border-top:1px solid #e4edef;padding:6px 0}
+.metric span{color:#37596a;flex:1.25}
+.metric b{min-width:0;text-align:right;flex:1;overflow-wrap:anywhere;font-weight:600;font-variant-numeric:tabular-nums;max-height:116px;overflow:auto}
+.metric .labInput{max-width:40%}
+.metric button.copyBtn,.tile .copyBtn{background:transparent;font-size:18px;padding:4px 7px;color:#146758}
+.labTiles{align-items:stretch}
+.tile{padding:8px 3px;border-radius:12px;background:#f0f6f7;flex:1;min-width:0;overflow-wrap:anywhere;text-align:center}
+.tile strong{display:block;font-size:14px}
+.equations summary{cursor:pointer;color:#087768;font-weight:600;font-size:13px;margin-top:10px}
+.dataGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#lab .compare{width:100%;display:grid;grid-template-columns:1.35fr 1fr 1fr;font-size:13px;text-align:right;gap:4px;margin-top:0;border-radius:0;padding:9px 4px}
+.compare span,.compare small{overflow-wrap:anywhere}
+.compare>*:first-child{text-align:left}
+.compare.picked{background:#e1f5ef;color:#096152;font-weight:650}
+@media(max-width:380px){.labCard,.metricPanel{padding:10px}#lab .labFields{gap:5px}#lab .labFields select{flex-basis:96px}.chance{padding:10px;gap:5px}.chance b{font-size:16px}.chance span{font-size:13px}.labHead button{font-size:12px}.labHead{gap:5px}.paramRow{margin-top:6px}}
+.labHero .labFormula{overflow-x:auto;padding-bottom:5px;scrollbar-width:thin;scrollbar-color:#76cbb9 #335263}
+.labHero .labFormula math-field{font-size:18px}
+.fitCoefficients summary{color:#99dfd0;font-size:13px;cursor:pointer}
+.fitCoefficients .labHead{margin-top:6px}
+.labOpen header select{margin-left:auto}
+.compare+.copyBtn{margin-right:6px}
+.labFields .labInput span{overflow-wrap:anywhere}
+
+/* Symbolic formulas share the same layout in the reference and results. */
+.formulaBook{background:#f5f9fa;border:1px solid #e3edef;border-radius:12px;padding:0 11px}
+.formulaLead{padding:6px 0 5px}
+.formulaHeader{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#315766;font-size:12px;font-weight:600}
+.formulaHeader .copyBtn{font-size:12px;padding:7px 9px;background:transparent;color:#097364}
+.formulaHeader .copyBtn:hover,.formulaHeader .copyBtn:focus-visible{background:#dff2ee}
+.texLine{overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:#90c6bd transparent;line-height:1.4;font-size:18px;padding:5px 1px}
+.texLine [data-latex]{width:max-content;min-width:100%;padding:2px 1px}
+.formulaLead .texLine{font-size:20px;color:#102e43}
+.formulaLead .texLine [data-latex]{justify-content:center}
+.equations summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid #dce9ec;margin:0;padding:10px 3px}
+.equations summary::-webkit-details-marker{display:none}
+.equations summary::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.7px 1.7px 0;transform:rotate(45deg);margin:0 5px 4px}
+.equations[open] summary::after{transform:rotate(225deg);margin:4px 5px 0}
+.formulaTabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
+.formulaTabs button{font-size:12px;padding:9px 11px;color:#285364;border:1px solid #deeaec}
+.formulaTabs button[aria-pressed=true]{color:white;background:#087768;border-color:#087768}
+.formulaRow{border-top:1px solid #dce9ec;padding:6px 0 9px}
+.formulaList .labInfo{margin-bottom:9px}
+.formulaList .texLine+.texLine{padding-top:1px}
+@media(max-width:380px){.formulaBook{padding:0 9px}.formulaTabs button{padding:8px}.formulaLead .texLine{font-size:19px}.texLine{font-size:17px}}
+
+@media(max-width:359px){
+ .formulaLead .texLine{font-size:clamp(16px,calc((100vw - 70px) / 15.2),19px)}
+ .texLine{font-size:clamp(15px,calc((100vw - 70px) / 16.7),17px)}
+}

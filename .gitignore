@@ -1,0 +1,70 @@
+# Keep published APKs alongside their release notes.
+*.apk
+!/Releases/apk/*.apk
+*.idsig
+*.aab
+*.ap_
+*.dex
+*.class
+
+# Ignore source archives at the root. Keep assets/python_stdlib.zip,
+# Python wheels, WebAssembly and fonts for offline use.
+/Math*.zip
+
+# Local signing keys, credentials and machine-specific settings
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.key
+*.pem
+/pass
+keystore.properties
+key.properties
+signing.properties
+local.properties
+.env
+.env.*
+!.env.example
+
+# Android and Java build tools
+/sdk/
+/android-sdk/
+/ecj.jar
+/build-tools_*.zip
+/platform-*_r*.zip
+.gradle/
+build/
+out/
+.externalNativeBuild/
+.cxx/
+
+# Python environments, bytecode and test output
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+test-results/
+playwright-report/
+
+# JavaScript development tools
+node_modules/
+coverage/
+
+# Editor and operating system files
+.idea/
+.vscode/
+*.iml
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.log

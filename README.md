@@ -1,0 +1,94 @@
+<img align="right" src="android/res/drawable-nodpi/icon.png" width="88" height="88" alt="Math app icon">
+
+# Math
+
+Math is an offline calculator and equation solver for Android and Windows. It handles symbolic algebra, calculus, matrices, interactive graphs and statistical analysis. You can switch between English and Armenian at any time.
+
+[Android downloads and release history](Releases/apk/README.md) · [Run on Windows](#windows) · [Build the APK](#build-the-apk)
+
+## Getting started
+
+### Android
+
+Open the [APK list](Releases/apk/README.md), download the latest version and tap **Install**. Math requires Android 8.0 or later and a current Android System WebView. The APK includes the calculation engine and runs without internet access.
+
+### Windows
+
+Install Python 3.9 or later and use a current version of Chrome or Edge. Clone the repository or extract the full source archive, then double-click [Windows.cmd](Windows.cmd). You can also run the launcher from the project directory.
+
+```powershell
+python start.py
+```
+
+The launcher opens [127.0.0.1:49327](http://127.0.0.1:49327/) in your browser. Keep the terminal open while you work. Press **Ctrl+C** to stop the local server. The app bundles its math libraries, so you can run it without installing any Python packages.
+
+## Try it
+
+Select an operation and enter an expression, or choose **Example** to load a sample. On Windows, press **F1** to search the function guide. On Android, use the on-screen keyboard to enter fractions, powers, roots and Greek letters.
+
+| Operation | Input | Result |
+| --- | --- | --- |
+| Factor | `x^3-1` | $(x-1)(x^2+x+1)$ |
+| Equations & inequalities | `x+y=7;x-y=1` | $x=4,\ y=3$ |
+| Equation / inequality | `x^2+5<=9;x<=1` | $x\in[-2,1]$ |
+| Integral | `x^2` with bounds `0` and `1` | $\frac{1}{3}$ |
+| Complex numbers → Modulus | `3+4i` | $5$ |
+| Calculate | `comb(8,3)` | $56$ |
+
+Separate equations or conditions with a semicolon. Use `*` for explicit multiplication. **RAD** and **DEG** control the angle unit for trigonometric functions, graphs and calculus.
+
+## What you can do
+
+- **Algebra and calculus.** Factor and expand expressions, solve equations and systems symbolically or numerically, and work with limits, higher derivatives, repeated integrals and ordinary differential equations.
+- **Matrices.** Edit two matrices of up to 12 × 12 entries each. Solve $AX=B$, perform row operations, find eigenvalues and eigenvectors, or compute LU, QR, Cholesky and singular value decompositions. Reuse a result as the next input.
+- **Graphs.** Plot a function of `x`, drag to pan, pinch or scroll to zoom, and tap the curve to inspect a value.
+- **Probability and statistics.** Count arrangements and combinations, calculate conditional probabilities, and analyze observations, frequency tables, probability masses or paired data. Explore 14 distributions and send a random sample directly to **Statistics**.
+- **Regression.** Fit polynomials of degrees 1–6, logarithmic, exponential and power models. Compare fit scores, inspect residuals and predict a value at a new `x`.
+
+### Formula reference
+
+Choose **Distributions**, **Regression** or **Statistics** to see the general formula before entering any data. For example, **Distributions → Normal** shows the probability density
+
+$$
+f(x)=\frac{1}{\sigma\sqrt{2\pi}}\,e^{-\frac{(x-\mu)^2}{2\sigma^2}}.
+$$
+
+Changing $\mu$ or $\sigma$ updates the graph and probabilities while the formula stays symbolic. Open **Formulas** for related equations and use **LaTeX** to copy one.
+
+## How it works
+
+Both platforms use the same [web interface](assets/index.html). On Android, [Main.java](android/Main.java) loads the bundled files in a WebView. On Windows, [start.py](start.py) serves them on the loopback interface. Calculations run on the device.
+
+[worker.js](assets/worker.js) loads SymPy and mpmath through Pyodide and runs [mathcore.py](assets/mathcore.py) in a web worker. [Probability and statistics](assets/probability.js), [regression](assets/regression.js) and the [formula reference](assets/formulas.js) run in JavaScript.
+
+## Build the APK
+
+The [build script](build.sh) uses Bash on Linux, Java 21, `zip`, Android SDK Platform 35 and Build Tools 35. Place Eclipse ECJ 3.39.0 at `../ecj.jar` relative to the project root. Set `ANDROID_SDK_ROOT` to your SDK directory and adjust the paths below for your installation.
+
+```bash
+export BUILD_TOOLS="$ANDROID_SDK_ROOT/build-tools/35.0.0"
+export ANDROID_JAR="$ANDROID_SDK_ROOT/platforms/android-35/android.jar"
+export KEYSTORE="$HOME/.android/math.jks"
+read -r -s -p "Keystore password: " KEYPASS
+echo
+export KEYPASS
+bash build.sh
+unset KEYPASS
+```
+
+Use an existing signing keystore and keep it outside the repository. The script signs and verifies `Math.apk` in the project root. An APK signed with a different key requires uninstalling the existing app first.
+
+## Tests
+
+Run these commands from the project root. The dependencies in this table are only needed for testing.
+
+| Command | Coverage | Requirements |
+| --- | --- | --- |
+| `python -m unittest discover` | Symbolic calculations, matrices, inequalities and counting | Python with SymPy |
+| `node test_probability.js` | Probability, descriptive statistics, distributions and regression | Node.js |
+| `python verify_distributions.py` | Numerical comparisons with SciPy | Python with NumPy and SciPy, plus Node.js |
+| `python verify_formulas.py` | Formula rendering, language switching and copying on mobile and desktop layouts | Python with Playwright and Chromium |
+
+## Third-party software
+
+The repository includes [Pyodide](assets/LICENSE-pyodide.txt), [MathLive](assets/LICENSE-mathlive.txt), [KaTeX fonts](assets/LICENSE-katex.txt) and [jStat](assets/LICENSE-jstat.txt). The bundled SymPy and mpmath wheels contain their respective licenses.
