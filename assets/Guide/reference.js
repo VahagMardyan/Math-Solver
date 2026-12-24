@@ -1,5 +1,8 @@
 import { node } from '../UI/dom.js'
 import { FormulaView } from '../UI/formula-view.js'
+import { operationRows } from './operations.js'
+import { criterionRow } from '../Series/criteria.js'
+import { digitalRows } from './digital.js'
 
 export class FunctionReference {
   constructor(definitions) {
@@ -46,9 +49,12 @@ export class CalculationFormulas {
     this.view = new FormulaView(t, clipboard.button.bind(clipboard))
   }
 
-  render(parent, calls) {
+  render(parent, calls, request, data) {
     parent.replaceChildren()
-    const rows = this.reference.rows(calls || [], this.t)
+    const rows = [...operationRows(request, this.t), ...digitalRows(request, this.t),
+      ...this.reference.rows(calls || [], this.t)]
+    const test = criterionRow(data?.criterion, this.t)
+    if (test) rows.unshift(test)
     parent.hidden = !rows.length
     if (!rows.length) return
     this.view.equation(parent, rows[0], true)

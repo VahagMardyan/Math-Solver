@@ -35,6 +35,11 @@ export class StatisticsLab {
     return entries
   }
 
+  reset() {
+    this.cache.clear()
+    this.state = null
+  }
+
   fresh(sel, values = {}) {
     return {sel, values, tab: '', side: 'between'}
   }
@@ -55,6 +60,11 @@ export class StatisticsLab {
   closeChart() {
     this.plot?.close()
     this.plot = null
+  }
+
+  answer() {
+    if (this.root.querySelector('.labWarning:not([hidden])')) return ''
+    return this.root.querySelector('.bigValue, .chance b, .labHero b, .metric b')?.textContent || ''
   }
 
   build() {

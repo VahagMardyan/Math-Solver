@@ -4,13 +4,15 @@
 
 Math is an offline calculator and equation solver for Android and Windows. It handles symbolic algebra, calculus, matrices, interactive graphs and statistical analysis. You can switch between English and Armenian at any time.
 
-[Android downloads and release history](Releases/apk/README.md) · [Run on Windows](#windows) · [Build the APK](#build-the-apk)
+[Android downloads and release history](Releases/apk/README.md) · [Run on Windows](#windows) · [Build the APK](#build-the-apk) · [Roadmap (Հայերեն)](ROADMAP.md)
 
 ## Getting started
 
 ### Android
 
-Download [Math 1.1.0](Releases/apk/Math-1.1.0.apk) and tap **Install** or **Update**. Earlier versions are in the [APK list](Releases/apk/README.md). Math requires Android 8.0 or later and a current Android System WebView. The APK includes the calculation engine and runs without internet access.
+Download [Math 2.0.0](Releases/apk/Math-2.0.0.apk) and tap **Install**. Earlier versions are in the [APK list](Releases/apk/README.md). Math requires Android 8.0 or later and a current Android System WebView. The APK includes the calculation engine and runs without internet access.
+
+**Moving from 1.1.0 or earlier?** Version 2.0.0 uses a new Android application ID, `org.mathsolver.calculator`. It installs alongside the older app and has separate settings and history. Keep the older app installed until you have copied any data you want to keep.
 
 ### Windows
 
@@ -25,6 +27,10 @@ The launcher opens [127.0.0.1:49327](http://127.0.0.1:49327/) in your browser. K
 ## Try it
 
 Select an operation and enter an expression, or choose **Example** to load a sample. Open **Function guide** on either platform to search for a name, alias or example and see its formula. On Windows, **F1** opens the guide. On Android, tap an example to insert it.
+
+On Android, tap **Phone keyboard** above the expression to type or paste text such as `exp(x)` or `x**2; x=4`. Tap **Calculate** or use the keyboard's **Go** key. Choose **Math keyboard** to return to visual editing. You can switch while editing, and Math remembers the selection. Boolean algebra, the base converter and the statistics tools already use the phone's keyboard.
+
+Search by part of an operation name in English or Armenian. Try `շարք` or `series`, then clear the search to see every operation. Tap the **∑ Math** logo to return to a blank **Calculate** screen. This clears the current inputs, results, searches and unsaved matrix and statistics data. Your history, language and angle unit stay the same.
 
 | Operation | Input | Result |
 | --- | --- | --- |
@@ -45,6 +51,51 @@ Select an operation and enter an expression, or choose **Example** to load a sam
 In **Calculate**, put a semicolon after the expression. Separate assignments with commas or semicolons. For example, `comb(n,k); n=max(4,5); k=3` gives 10. Assignments apply simultaneously for one calculation. Unassigned variables stay symbolic. `avg` and `mean` are equivalent. `count` includes repeated numeric values.
 
 In equation modes, semicolons separate equations or conditions. Use `*` for explicit multiplication. **RAD** and **DEG** control the angle unit for trigonometric functions, graphs and calculus.
+
+## New in 2.0.0
+
+These operations are available on Android and Windows. Click **Example** in a mode or pick a formula from the bilingual guide to fill in a complete example.
+
+| Operation | Input | Result |
+| --- | --- | --- |
+| Complete the square | `x^2+6x+5` | $(x+3)^2-4$ |
+| Polynomial division | `x^3+2x+1` divided by `x-1` | $Q=x^2+x+3$, $R=4$ |
+| Implicit differentiation | `x^2+y^2=1` | $-x/y$ where $y\ne0$ |
+| Initial value problem | `y''+y=0` with `y(0)=0;y'(0)=1` | $y=\sin x$ |
+| System of differential equations | `y'=z;z'=-y` with the same initial point and `y(0)=0;z(0)=1` | $y=\sin x$, $z=\cos x$ |
+| Power series | Coefficient `1/n`, index from 1, center 0 | $R=1$, $x\in[-1,1)$ |
+| Sum | `1/n^2` from 1 to ∞ | $\pi^2/6$ |
+| Interpolation | Lagrange at `3/2` through (0,0), (1,1), (2,4) | $9/4$ |
+
+**Series.** Taylor, Maclaurin and Laurent use powers through degree 0–30. Fourier accepts 1–20 harmonics on a finite interval. Use **−** and **+** to recompute and compare the curves. Enter the general term for a sum, product or convergence test. For a power series, enter only the coefficient of $(x-c)^n$. The radius calculation uses the root limit when it exists and tests finite endpoints separately. Some expressions have no supported symbolic evaluation.
+
+**Convergence criteria.** Choose Auto, D’Alembert, Cauchy root, Cauchy integral, Raabe, Leibniz or limit comparison. Supply a second term in the comparison field. The result identifies the criterion and shows its limit or integral when available. A manually chosen test may be inconclusive. For example, the ratio limit for `1/n^2` is 1, while Raabe gives 2 and proves convergence. The guide includes conditions and examples.
+
+**Interpolation.** Enter 2–12 distinct real x values with their y values. Select a second method to compare curves. Hermite requires the first derivatives. Newton forward and backward differences require equal spacing. Enable extrapolation to evaluate outside the data range. Piecewise linear and natural cubic spline methods continue the outermost segment.
+
+### Boolean algebra
+
+Enter `!(a and b) or c`, `a ^ b ^ c` or `F(A,B,C)=AB + A'B`. Input letters are case insensitive. A header fixes the order of variables and retains unused inputs. The default order is alphabetical. Supported operators, in decreasing precedence, are negation (`!`, `not`, `~`, postfix prime), AND (`and`, `&&`, `&`, adjacency), XOR (`xor`, `^`) and OR (`or`, `||`, `|`, `+`).
+
+The table supports up to 10 variables and copies as tab-separated values. With up to 6 inputs, the result also includes a minimum sum of products and a Gray-code Karnaugh map. Tap a product to highlight the corresponding cells across the map layers. Superscripts show group membership, including overlaps.
+
+### Base converter and IEEE 754
+
+Choose a source and target base from 2 through 36. Common representations appear alongside the result. Decimal input also accepts `0b`, `0o` and `0x` literals. Enable signed interpretation to read `D8` in base 16 as −40 at 8 bits. Two’s complement controls the representation of negative output in nondecimal bases.
+
+The integer field accepts `&`, `|`, `~`, `^` and shifts with a decimal count. Select a word width of 8, 16, 32, 64 or 128 bits. The logical operators `and` (`&&`), `or` (`||`) and `!` (`not`) produce 0 or 1.
+
+| Input at 8 bits | Binary result | Behavior |
+| --- | --- | --- |
+| `128 >> 1` | `01000000` | Logical right shift with zero fill |
+| `128 >>> 1` | `11000000` | Arithmetic right shift with high-bit replication |
+| `129 << 1` and `129 <<< 1` | `00000010` | Left shifts discard overflow and insert zeros |
+
+Use **Decimal → IEEE 754** to inspect the binary32 and binary64 encodings of `-13.25`, signed zero, infinities and NaNs. The reverse direction accepts 32 or 64 bits, hexadecimal words with a `0x` prefix or separate sign, exponent and fraction fields. For example, `0 01111111 1` pads the fraction on the right and yields 1.5. See [IEEE arithmetic and storage formats](https://docs.oracle.com/cd/E19957-01/806-3568/ncg_math.html).
+
+**Other operations.** Use prime factorization for nonzero integers up to $10^{12}$ in absolute value, or decompose a rational expression into partial fractions. Differential equations use x as the independent variable and support first and second derivatives. Systems use two to four functions chosen from y, z, w, u.
+
+**History.** The last 50 calculations are stored locally. Select a record to restore its inputs and angle unit, then edit or recalculate. In the live statistics, probability, counting and regression views, choose **Save to history**. Remove one record with **×** or clear the list with the confirmation button.
 
 ## What you can do
 
@@ -89,7 +140,7 @@ bash build.sh
 unset KEYPASS
 ```
 
-Use an existing signing keystore and keep it outside the repository. The script signs and verifies `Math.apk` in the project root. An APK signed with a different key requires uninstalling the existing app first.
+Keep your signing keystore outside the repository. The script signs and verifies `Math.apk` in the project root. To update an installation in place, keep the same application ID and signing key and increase the version code.
 
 ## Tests
 

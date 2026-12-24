@@ -14,21 +14,22 @@ class Tokenizer:
         for ode in (False, True):
             names = set(symbols.table(ode)) | set(functions)
             alternatives = "|".join(map(re.escape, sorted(names, key=len, reverse=True)))
+            if ode:
+                alternatives = r"[yzwu]'{1,2}|" + alternatives
             self.patterns[ode] = re.compile(
                 rf"{self.NUMBER}|{alternatives}|\*\*|[()+*/!,\-]"
             )
 
     def scan(self, text, ode):
         text = "".join(text.split()).replace("^", "**").replace("π", "pi")
-        if ode:
-            text = text.replace("y''", "ddy").replace("y'", "dy")
         pattern = self.patterns[ode]
         pos = 0
         while pos < len(text):
             match = pattern.match(text, pos)
             if not match:
                 raise ValueError(f"Unexpected symbol at {pos}: {text[pos]}")
-            yield match.group()
+            token = match.group()
+            yield "d" * (len(token)-1) + token[0] if token.endswith("'") else token
             pos = match.end()
 
     def explicit_products(self, text, table, ode=False):

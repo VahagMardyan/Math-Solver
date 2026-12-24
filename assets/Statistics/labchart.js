@@ -148,7 +148,29 @@ export class LabChart {
             g.fillStyle = active ? teal : '#9cbfc8'
             g.fillRect(X(x) - size / 2, Y(y), Math.max(.8, size), B - Y(y))
         }
-        if (o.type === 'line') {
+        if (o.type === 'comparison') {
+            const [a, b] = o.domain, count = o.curves[0].values.length - 1
+            const xAt = i => a + (b - a) * i / count
+            o.curves.forEach(({values, color}, index) => {
+                g.beginPath(); g.lineWidth = 2.5; g.strokeStyle = color
+                g.setLineDash(index ? [7, 4] : [])
+                let pen = false
+                values.forEach((y, i) => {
+                    if (!Number.isFinite(y)) { pen = false; return }
+                    if (pen) g.lineTo(X(xAt(i)), Y(y))
+                    else g.moveTo(X(xAt(i)), Y(y))
+                    pen = true
+                })
+                g.stroke(); g.setLineDash([])
+            })
+            for (const [x, y] of o.points) dot(X(x), Y(y), ink, 4)
+            if (this.trace != null && this.trace >= a && this.trace <= b) {
+                const i = Math.round((this.trace - a) * count / (b - a))
+                const x = xAt(i), rows = o.curves.map(c => c.label + ' = ' + f(c.values[i], 7))
+                const y = o.curves.map(c => c.values[i]).find(Number.isFinite)
+                if (y != null) point(x, y, ['x = ' + f(x, 6), ...rows].join(' · '))
+            }
+        } else if (o.type === 'line') {
             const N = Math.ceil(W * 1.6)
             g.beginPath()
             for (let i = 0; i <= N; i++) {

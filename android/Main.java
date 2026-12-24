@@ -1,4 +1,4 @@
-package am.vahag.math;
+package org.mathsolver.calculator;
 import android.app.Activity;
 import android.os.Bundle;
 import android.webkit.*;
@@ -6,7 +6,7 @@ import java.io.*;
 public class Main extends Activity {
  private static boolean isBundledAsset(String path) {
   return path.equals("/index.html")
-    || path.matches("/(UI|Guide|Languages|Engine|Parser|Calculus|Algebra|Relations|Graph|Matrices|Statistics)/[a-zA-Z0-9_-]+[.](js|css|json|py)")
+    || path.matches("/(UI|Guide|Languages|Engine|Parser|Calculus|Algebra|Relations|Graph|Matrices|Statistics|Series|Interpolation|History|Logic|Conversion)/[a-zA-Z0-9_-]+[.](js|css|json|py)")
     || path.matches("/Vendor/(Pyodide|MathLive|jStat)/[a-zA-Z0-9_-][a-zA-Z0-9_.-]*[.](js|wasm|json|zip|whl)")
     || path.matches("/Vendor/MathLive/fonts/[a-zA-Z0-9_-]+[.]woff2");
  }

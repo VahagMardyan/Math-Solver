@@ -3,6 +3,7 @@ import json
 import re
 import unittest
 from pathlib import Path
+from xml.etree import ElementTree
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -10,6 +11,15 @@ ASSETS = ROOT / "assets"
 
 
 class PackagingTests(unittest.TestCase):
+    def test_android_application_id(self):
+        manifest = ElementTree.parse(ROOT / "android/AndroidManifest.xml").getroot()
+        package = manifest.attrib["package"]
+        self.assertEqual(package, "org.mathsolver.calculator")
+        java = (ROOT / "android/Main.java").read_text(encoding="utf8")
+        self.assertRegex(java, rf"(?m)^package {re.escape(package)};")
+        activity = manifest.find("application/activity")
+        self.assertEqual(activity.attrib["{http://schemas.android.com/apk/res/android}name"], ".Main")
+
     def test_worker_manifest(self):
         packages = json.loads((ASSETS / "Engine/sources.json").read_text(encoding="utf8"))
         modules = [f"{folder}/{stem}.py" for folder, files in packages.items() for stem in files]

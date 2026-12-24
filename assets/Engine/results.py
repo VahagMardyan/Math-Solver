@@ -14,7 +14,7 @@ def clipboard_text(value):
 def result(value, notes=(), suffix=""):
     """Build a display payload without modifying the caller's notes."""
     notes = list(notes)
-    if value.has(s.Integral, s.Limit, s.ConditionSet, s.Derivative):
+    if value.has(s.Integral, s.Limit, s.ConditionSet, s.Derivative, s.Sum, s.Product):
         notes.append(["partial"])
     if getattr(value, "is_number", False) and value.is_finite and not value.is_Integer:
         notes.append(["approx", s.latex(value.evalf(10))])

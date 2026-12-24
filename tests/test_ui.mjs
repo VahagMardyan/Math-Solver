@@ -6,6 +6,9 @@ import { defaultModes } from '../assets/UI/modes.js'
 import { FunctionReference } from '../assets/Guide/reference.js'
 import { examples } from '../assets/Guide/examples.js'
 import { MatrixEditor } from '../assets/Matrices/matrices.js'
+import { CalculationHistory } from '../assets/History/history.js'
+import { operationExamples, operationRows } from '../assets/Guide/operations.js'
+import { methods } from '../assets/Interpolation/forms.js'
 
 const locales = {}
 for (const code of ['en', 'hy']) {
@@ -33,6 +36,30 @@ assert.equal(reference.rows([{name: 'gamma', integer: 5, value: '24'}], t)[0].at
              '\\Gamma(5)=4!=4\\cdot 3\\cdot 2\\cdot 1=24')
 
 const modes = defaultModes()
+for (const [, key, mode, option, lines] of operationExamples) {
+  assert.ok(modes.get(mode))
+  assert.deepEqual(operationRows({mode, method: option}, t), [[t(key), ...lines]])
+}
+for (const method of methods) {
+  assert.ok(operationExamples.some(row => row[2] === 'interpolation' && row[3] === method))
+}
+const db = new Map()
+const storage = {getItem: k => db.get(k), setItem: (k,v) => db.set(k,v), removeItem: k => db.delete(k)}
+const history = new CalculationHistory(storage, 2)
+const request = {mode: 'matrix', A: [['2']]}
+history.add(request, '2')
+history.add(request, '2')
+assert.equal(history.records.length, 1)
+request.A[0][0] = '3'
+assert.equal(history.records[0].request.A[0][0], '2')
+history.add(request, '3')
+history.add({mode: 'calc', text: '2^3'}, '8')
+assert.deepEqual(new CalculationHistory(storage).records.map(r => r.answer), ['8', '3'])
+history.remove(1)
+assert.equal(new CalculationHistory(storage).records.length, 1)
+history.clear()
+assert.equal(db.size, 0)
+assert.doesNotThrow(() => new CalculationHistory({getItem() { throw Error() }}).add(request, '3'))
 for (const key of modes.keys()) assert.ok(language.has(key), key)
 modes.register('custom', {sample: 'x'})
 assert.equal(modes.get('custom').sample, 'x')

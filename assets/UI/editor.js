@@ -10,7 +10,11 @@ export class NativeInput {
     field.className = 'typed'
     field.spellcheck = false
     field.autocomplete = 'off'
-    field.value = value.replace(/\\(sin|cos|tan|sqrt|ln|exp)/g, '$1')
+    field.autocapitalize = 'off'
+    field.setAttribute('autocorrect', 'off')
+    field.inputMode = 'text'
+    field.enterKeyHint = 'go'
+    field.value = value.replace(/\\(sin|cos|tan|sqrt|ln|exp)(?=\s*\()/g, '$1')
     field.insert = v => insertText(field, v)
     return field
   }
@@ -66,20 +70,20 @@ export class Editor {
     this.invalidate = invalidate
     this.submit = submit
   }
-  math(parent, value = '', readonly = false) {
+  math(parent, value = '', readonly = false, input = this.input) {
     if (readonly) return this.output.create(parent, value, true)
-    const field = this.input.create(parent, value)
+    const field = input.create(parent, value)
     field.onfocus = () => { this.field = field }
     field.addEventListener('input', this.invalidate)
     field.addEventListener('keydown', event => {
-      if (event.key === 'Enter') {
+      if (event.key === 'Enter' && !event.isComposing) {
         event.preventDefault()
         this.submit()
       }
     })
     return field
   }
-  key(k) { this.input.press(this.field, k) }
+  key(k) { this.input.press(this.field, k.replace('′', "'").replace('″', "''")) }
   insertExample(code) {
     if (this.input === this.output) {
       const latex = code.replace(/([A-Za-z][A-Za-z0-9]+)\(/g, '\\operatorname{$1}(')

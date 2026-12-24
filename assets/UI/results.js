@@ -1,4 +1,5 @@
 import { $, node } from './dom.js'
+import { ComparisonChart } from '../Graph/comparison.js'
 
 export class ResultView {
   constructor(editor, clipboard, t, formulas) {
@@ -6,30 +7,37 @@ export class ResultView {
     this.editor = editor
     this.clipboard = clipboard
     this.t = t
+    this.comparison = new ComparisonChart($('comparison'), t)
   }
 
   clear() {
+    this.comparison.clear()
     $('chart').hidden = $('result').hidden = true
-    $('calculationFormulas').replaceChildren()
+    for (const id of ['answer', 'notes', 'detailOutput', 'calculationFormulas', 'copyActions']) {
+      $(id).replaceChildren()
+    }
     this.last = null
   }
 
-  render(data) {
+  render(data, request, view) {
     this.last = data
     this.clipboard.show(data)
     $('result').hidden = !!data.graph
     $('answer').replaceChildren()
     $('notes').replaceChildren()
+    $('detailOutput').replaceChildren()
+    if (!data.error) view?.render($('detailOutput'), data, this.t, this.clipboard)
     if (data.error || data.message) $('answer').textContent = this.t(data.error || data.message)
     else if (!data.graph) this.editor.math($('answer'), data.result, true)
     this.showNotes(data.notes || [])
-    this.formulas.render($('calculationFormulas'), data.functions)
+    this.comparison.render(data.plot)
+    this.formulas.render($('calculationFormulas'), data.functions, data.error ? null : request, data)
   }
 
   showNotes(notes, start = 0) {
     const end = notes[0]?.[0] === 'step' ? Math.min(start + 20, notes.length) : notes.length
     for (const [key, value, suffix] of notes.slice(start, end)) {
-      node('div', $('notes'), this.t(key) + (suffix ? ' ' + suffix : ''))
+      if (key) node('div', $('notes'), this.t(key) + (suffix ? ' ' + suffix : ''))
       if (value) this.editor.math($('notes'), value, true)
     }
     if (end < notes.length) {

@@ -10,11 +10,21 @@ const groups = [
   ["matrixGroup.layoutSums",["join","stack","diagonal","rowSum","colSum","sumAll"]]
 ]
 const binaryOps='mul reverse add sub had kron comm solveAX least join stack dot cross'.split(' ')
+const fills = new Map([
+  ['clear', () => ''],
+  ['zeros', () => '0'],
+  ['ones', () => '1'],
+  ['identity', (row, col) => row === col ? '1' : '0'],
+  ['random', () => String(Math.floor(Math.random() * 10))]
+])
 const defaults=()=>({A:[['1','2'],['3','4']],B:[['2','0'],['1','3']],scalar:'2',op:'mul',active:'A',i:1,j:2})
 export class MatrixEditor {
   constructor(editor, t) {
     this.editor = editor
     this.t = t
+    this.reset()
+  }
+  reset() {
     this.state = {...defaults(),A:[['',''],['','']],B:[['',''],['','']],scalar:''}
   }
   guides() {
@@ -34,6 +44,39 @@ export class MatrixEditor {
    if(!binaryOps.includes(mx.op))mx.active='A'
    this.draw()
   }
+  replaceGrid(rows, cols, valueAt) {
+    const next = Array.from({length: rows}, (_, i) =>
+      Array.from({length: cols}, (_, j) => valueAt(i, j)))
+    this.editor.invalidate()
+    this.state[this.state.active] = next
+    this.draw()
+  }
+
+  resize(rows, cols) {
+    const current = this.state[this.state.active]
+    this.replaceGrid(rows, cols, (i, j) => current[i]?.[j] ?? '')
+  }
+
+  fill(kind, cells) {
+    const valueAt = fills.get(kind)
+    if (!valueAt) return
+    const current = this.state[this.state.active]
+    const rows = current.length, cols = current[0].length
+    if (kind === 'identity' && rows !== cols) {
+      this.replaceGrid(rows, rows, valueAt)
+      return
+    }
+    // Keep existing MathLive fields and their input handlers when the shape is unchanged.
+    this.editor.invalidate()
+    for (let i = 0; i < rows; i++) {
+      for (let j = 0; j < cols; j++) {
+        const value = valueAt(i, j)
+        current[i][j] = value
+        cells[i * cols + j].value = value
+      }
+    }
+  }
+
   draw() {
    const {state: mx, editor, t} = this
    const {invalidate} = editor
@@ -57,9 +100,6 @@ export class MatrixEditor {
    }
    button(tabs,'A ⇄ B',()=>{invalidate();[mx.A,mx.B]=[mx.B,mx.A];this.draw()},'swap').title=t('swap')
    const name=mx.active,M=mx[name],r=M.length,c=M[0].length
-   function replace(rows,cols,fn){
-    invalidate();mx[name]=Array.from({length:rows},(_,i)=>Array.from({length:cols},(_,j)=>fn(i,j)));this.draw()
-   }
    const tools=node('div',root);tools.className='row mxTools'
    function count(parent,max,val,fn,id,desc){
     const sel=node('select',parent);sel.id=id;sel.setAttribute('aria-label',desc)
@@ -67,24 +107,27 @@ export class MatrixEditor {
     sel.value=val;sel.onchange=()=>fn(+sel.value);return sel
    }
    node('b',tools,name)
-   const keep=(i,j)=>M[i]?.[j]??''
-   count(tools,12,r,n=>replace(n,c,keep),'mxRows',t('rows'))
+   count(tools,12,r,n=>this.resize(n,c),'mxRows',t('rows'))
    node('span',tools,'×')
-   count(tools,12,c,n=>replace(r,n,keep),'mxCols',t('cols'))
+   count(tools,12,c,n=>this.resize(r,n),'mxCols',t('cols'))
    const fill=node('select',tools);fill.id='mxFill'
-   for(let k of ['fill','clear','zeros','ones','identity','random'])fill.add(new Option(t(k),k))
-   fill.onchange=()=>{
-    const k=fill.value
-    if(k==='fill')return
-    replace(r,k==='identity'?r:c,(i,j)=>k==='clear'?'':k==='random'?String(Math.floor(Math.random()*10)):k==='identity'?String(+(i===j)):k==='zeros'?'0':'1')
-   }
-   e.className='matrix';e.style.gridTemplateColumns='repeat('+c+',minmax(65px,1fr))'
+   fill.setAttribute('aria-label', t('fill'))
+   const placeholder = new Option(t('fill'), 'fill', true, true)
+   placeholder.disabled = true
+   fill.add(placeholder)
+   for (const kind of fills.keys()) fill.add(new Option(t(kind), kind))
+   e.className = 'matrix'
+   e.style.setProperty('--matrix-cols', c)
    const cells=[]
    for(let i=0;i<r;i++)for(let j=0;j<c;j++){
     const f=editor.math(e,M[i][j]);cells.push(f)
     f.setAttribute('aria-label',name+' '+(i+1)+', '+(j+1))
     f.addEventListener('input',()=>M[i][j]=f.value)
-    f.addEventListener('focus',()=>{editor.field=f})
+   }
+   fill.onchange = () => {
+     const kind = fill.value
+     fill.value = 'fill'
+     this.fill(kind, cells)
    }
    editor.field=cells[0]
    const row=node('div',a);row.className='row mxBottom'

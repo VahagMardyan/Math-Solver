@@ -16,6 +16,35 @@ export class FormControls {
     return el
   }
 
+  field(parent, key, value) {
+    const row = node('div', parent)
+    row.className = 'row optionField'
+    const caption = this.label(row, key, 'label')
+    caption.htmlFor = key
+    const field = this.editor.math(row, value)
+    field.id = key
+    field.setAttribute('aria-labelledby', caption.id = key + 'Label')
+    return field
+  }
+
+  values(fields) {
+    return Object.fromEntries(Object.entries(fields).map(([key, field]) => [key, field.value]))
+  }
+
+  operators(parent, field, keys) {
+    const row = node('div', parent)
+    row.className = 'operatorKeys'
+    for (const key of keys) {
+      const button = node('button', row, key)
+      button.onpointerdown = e => e.preventDefault()
+      button.onclick = () => {
+        field.focus()
+        field.insert(/^[a-z]+$/.test(key) ? ' ' + key + ' ' : key)
+      }
+    }
+    return row
+  }
+
   variable(parent, value = 'x') {
     const select = node('select', parent)
     for (const letter of symbols) select.add(new Option(letter, letter))

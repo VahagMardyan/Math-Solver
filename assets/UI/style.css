@@ -28,6 +28,15 @@ header {
     margin: 2px 0 14px
 }
 
+#resetCalculator {
+    background: transparent;
+    padding: 0;
+    gap: inherit;
+    flex-shrink: 0
+}
+
+#resetCalculator:focus-visible { outline: 2px solid #087768; outline-offset: 3px }
+
 header b {
     font: 26px Georgia;
     padding: 2px 10px;
@@ -72,6 +81,40 @@ button:active {
     font-weight: 600
 }
 
+.modeRow { position: relative }
+#modeSearch {
+    width: 185px;
+    padding-left: 35px;
+    background: white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%23466777' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='7.5' cy='7.5' r='5.5'/%3E%3Cpath d='m12 12 4 4'/%3E%3C/svg%3E") no-repeat 11px center
+}
+#modeSearch:focus { outline: 2px solid #087768 }
+#modeMatches {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    width: min(100%, 420px);
+    z-index: 10;
+    max-height: min(310px, 46vh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 5px;
+    background: white;
+    border: 1px solid #d1e1e4;
+    border-radius: 12px;
+    box-shadow: 0 8px 22px #102c4126
+}
+#modeMatches > div { padding: 11px; border-radius: 8px }
+#modeMatches [role=option] { cursor: pointer }
+#modeMatches [role=option]:hover, #modeMatches [aria-selected=true] {
+    background: #e1f2ed;
+    color: #006054
+}
+@media (max-width: 520px) {
+    #modeSearch { width: 40%; font-size: 16px }
+    #modeSearch:placeholder-shown:not(:focus) { width: 42px; padding: 11px; background-position: center }
+    #modeSearch:placeholder-shown:not(:focus)::placeholder { color: transparent }
+}
+
 #example,
 #tabs button,
 #chart button,
@@ -87,6 +130,34 @@ button:active {
     padding: 10px;
     border-radius: 16px
 }
+
+#inputMode {
+    display: grid;
+    grid-template-columns: 1fr 1.14fr;
+    margin-bottom: 10px;
+    padding: 3px;
+    border-radius: 12px;
+    background: #eaf1f4
+}
+
+#inputMode button {
+    padding: 7px 4px;
+    min-height: 40px;
+    border-radius: 9px;
+    color: #315468;
+    background: transparent;
+    font-size: 13px;
+    line-height: 1.25
+}
+
+#inputMode [aria-pressed="true"] {
+    background: #087768;
+    color: white;
+    font-weight: 600;
+    -webkit-tap-highlight-color: transparent
+}
+
+.plainMode #inputMode { display: none }
 
 #config:not(:empty) {
     margin-bottom: 7px;
@@ -149,18 +220,128 @@ math-field::part(menu-toggle) {
     margin: 6px 0
 }
 
+.plainMode #angles, .plainMode #keys, .plainMode #tabs, .plainMode #padToggle { display: none }
+.plainMode #language { margin-left: auto }
+@media (max-width: 359px) {
+    .plainMode #expr input.typed { font-size: 16px }
+}
+#config #criterion { flex-basis: 230px }
+#config #criterion, #config #conversionFormat { max-width: 100%; flex: 1 1 190px }
+#extra.conversionOptions { max-height: none }
+.operatorKeys, .integerFlags, .numberControls, .groupPicker, .digitalTitle {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px
+}
+.operatorKeys, .integerFlags { margin: 9px 0 }
+.operatorKeys button, .groupPicker button {
+    padding: 9px 11px;
+    background: #e4f1ef;
+    color: #095f57;
+    font: 600 14px monospace
+}
+.operatorKeys button { min-width: 38px }
+.numberControls { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) }
+.numberControls label { grid-row: 1; align-self: end }
+.numberControls select { grid-row: 2 }
+.numberControls label, .integerFlags label { color: #365b69; font-size: 13px }
+.integerFlags label { display: flex; align-items: center; gap: 5px }
+.integerFlags input { width: 17px; height: 17px; accent-color: #007c70 }
+#detailOutput:not(:empty) {
+    margin-top: 10px;
+    border-radius: 12px;
+    padding: 12px;
+    background: white;
+    color: #122d43
+}
+#detailOutput small { color: #466777; display: block; margin: 6px 0 }
+#result #detailOutput .copyBtn { background: #e4f1ef; color: #095f57 }
+.digitalTitle { justify-content: space-between; margin: 8px 0 }
+.groupPicker { margin: 10px 0 }
+.groupPicker button[aria-pressed=true] { background: #03695e; color: white }
+.mapGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 224px), 1fr)); gap: 10px }
+.truthScroll { max-height: 340px; overflow: auto }
+.digitalTable { width: 100%; border-spacing: 2px; font: 15px monospace; text-align: center }
+.digitalTable td, .digitalTable th { min-width: 25px; padding: 6px; border-radius: 4px; background: #f0f5f7 }
+.digitalTable th { color: #244d63; background: #dfeaf0; font-size: 13px }
+.digitalTable thead th { position: sticky; top: 0; z-index: 1 }
+.digitalTable .trueRow td:last-child, .kmap .covered { color: #006556; background: #c9f3e6; font-weight: bold }
+.kmap .selectedGroup { background: #006c60; color: white }
+.kmap caption { padding: 4px; font-weight: bold }
+.kmap td { height: 36px; overflow-wrap: normal; padding: 4px }
+.kmap sup { font-size: 9px; margin-left: 2px }
+.conversionRow { display: grid; grid-template-columns: minmax(65px, 30%) 1fr auto; align-items: center;
+    gap: 8px; font-size: 13px; border-top: 1px solid #dce9ed; padding: 7px 3px }
+.conversionRow code { font-size: 14px; word-break: break-all; user-select: all }
+.chosenBase { color: #00685e; background: #ebfaf5; font-weight: bold }
+.bitLayout { display: flex; align-items: flex-start; gap: 3px; margin-bottom: 12px }
+.bitLayout code { padding: 4px; font: 14px/1.5 monospace; border-radius: 4px }
+.bitLayout .sign { background: #ffead1 }
+.bitLayout .exponent { background: #d5eafe; flex: none }
+.bitLayout .fraction { word-break: break-all; background: #d3f6ec }
+.floatWord+.floatWord { margin-top: 18px }
+@media (max-width: 480px) {
+    .floatWord .conversionRow { grid-template-columns: 1fr auto; gap: 2px 6px }
+    .floatWord .conversionRow span { grid-column: 1; color: #466777 }
+    .floatWord .conversionRow code { grid-column: 1; font-size: 13px }
+    .floatWord .conversionRow button { grid-column: 2; grid-row: 1 / 3 }
+}
+
+
+.optionField label {
+    width: 36%;
+    flex-shrink: 0;
+    color: #466777;
+    font-size: 13px
+}
+
+#config #interpMethod, #config #compare {
+    flex: 1 1 220px;
+    max-width: 100%
+}
+
+#extra.interpolation { max-height: none; padding: 3px }
+.interpolation label:has(input) {
+    display: flex;
+    align-items: center;
+    margin: 10px 0;
+    gap: 6px;
+    font-size: 14px
+}
+.interpolation input[type=checkbox] { width: 18px; height: 18px; accent-color: #007c70 }
+.interpolation button { background: #e5f3f1; color: #006859 }
+.interpolation button:disabled { opacity: .4 }
+.pointTable { table-layout: fixed; width: 100%; border-spacing: 4px }
+.pointTable th { font: italic 18px Georgia; color: #315468 }
+.pointTable th:last-child { width: 34px }
+.pointTable button { font-size: 18px; padding: 9px }
+#comparison { margin-top: 12px; background: white; color: #122d43; padding: 10px; border-radius: 12px }
+#comparison small { color: #466777 }
+#comparison .plotControls { flex-wrap: nowrap }
+#comparison .plotControls strong { overflow-wrap: normal }
+.curveLegend { display: flex; flex-wrap: wrap; gap: 4px 14px; font: 600 13px system-ui; margin: 6px 0 }
+
 #expr {
     overflow: auto
 }
 
 .matrix {
+    /* Keep MathLive's absolutely positioned inputs inside the scrolling grid. */
+    position: relative;
     display: grid;
+    grid-template-columns: repeat(var(--matrix-cols), minmax(3rem, 1fr));
+    grid-auto-rows: minmax(44px, auto);
     gap: 5px;
     max-height: 248px;
     padding: 4px
 }
 
-.matrix math-field {
+.matrix math-field::part(content) {
+    justify-content: safe center
+}
+
+.matrix input.typed {
     text-align: center
 }
 
@@ -313,6 +494,18 @@ header select {
 }
 
 @media(max-width:370px) {
+    #config {
+        column-gap: 4px
+    }
+
+    #config input#order {
+        width: 54px
+    }
+
+    #inputMode button {
+        font-size: 12px
+    }
+
     header {
         gap: 4px;
         font-size: 18px
@@ -375,8 +568,9 @@ header select {
     border-radius: 5px
 }
 
-#expr.matrix math-field {
-    min-height: 39px
+#expr.matrix > * {
+    min-width: 0;
+    min-height: 44px
 }
 
 .mxBottom,
@@ -472,9 +666,34 @@ header select {
 
 #deskTools:not([hidden]) {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
     margin: 12px 0
 }
+
+#historyPanel {
+    width: min(92vw, 530px);
+    max-height: 82vh;
+    border: 0;
+    border-radius: 16px;
+    color: inherit
+}
+#historyPanel::backdrop { background: #102c4177 }
+#historyTitle { flex: 1 }
+#clearHistory { background: #fce9e7; color: #9b3631; font-size: 13px }
+#closeHistory, #historyList button:last-child { font-size: 20px }
+#historyList { margin-top: 12px; overflow: auto; max-height: 57vh }
+#historyList > div { display: flex; border-top: 1px solid #dce7ed }
+#historyList button:first-child { flex: 1; text-align: left }
+#historyList button:hover { background: #eff6f6 }
+#historyList small, #historyList code, #historyList b {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 3px
+}
+#historyList b { color: #006859 }
 
 #deskTools button {
     background: #dfe9ee;
@@ -497,7 +716,8 @@ input.typed {
 }
 
 input.typed:focus {
-    outline: 2px solid #087768
+    outline: 2px solid #087768;
+    outline-offset: -2px
 }
 
 .matrix input.typed,
@@ -594,9 +814,9 @@ input.typed:focus {
     background: #e1f2ed
 }
 
-body:not(.desktop) #helpToggle {
-    width: 100%
-}
+body:not(.desktop) #helpToggle { flex: 1 }
+body:not(.desktop) #saveLab { flex: 1 0 100% }
+body:not(.desktop) #deskTools button { font-size: 13px; padding: 10px 7px }
 
 @media(max-width:959px) {
     body.hasGuide {

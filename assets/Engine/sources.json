@@ -16,14 +16,27 @@
   ],
   "Algebra": [
     "complex_numbers",
+    "polynomials",
     "substitution",
     "transforms"
   ],
   "Calculus": [
+    "differential",
     "operations"
   ],
   "Graph": [
+    "comparison",
     "graph"
+  ],
+  "Series": [
+    "expansions",
+    "criteria",
+    "sequences"
+  ],
+  "Logic": ["truth_table", "karnaugh", "operation"],
+  "Conversion": ["base_converter", "ieee754", "words", "operation"],
+  "Interpolation": [
+    "methods"
   ],
   "Matrices": [
     "operations"

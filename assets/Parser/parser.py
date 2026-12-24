@@ -30,8 +30,12 @@ class MathParser:
         return self.parse_normalized(self.plain(text), ode, unit, guards)
 
     def parse_normalized(self, text, ode=False, unit="rad", guards=None, *,
-                         bindings=None, evaluator=None):
-        table = self.symbols.table(ode)
+                         bindings=None, evaluator=None, ode_symbols=None):
+        if ode_symbols is not None:
+            table = {**self.symbols.names, **ode_symbols}
+            ode = True
+        else:
+            table = self.symbols.table(ode)
         if bindings:
             table = {name: bindings.get(value, value) for name, value in table.items()}
         expression = self.tokenizer.explicit_products(text, table, ode)

@@ -1,6 +1,13 @@
+import { operationExamples } from './operations.js'
+import { criterionExamples } from '../Series/criteria.js'
+import { digitalExamples } from './digital.js'
+
 // Complete inputs supplement function examples from the parser reference.
 const L = String.raw
 export const examples = [
+  ...operationExamples,
+  ...criterionExamples,
+  ...digitalExamples,
   ['comb(n,k); n=5, k=3', 'guide.substitution', 'calc', null, ['\\binom{5}{3}=\\frac{5!}{3!2!}=10']],
   ['x^2; x=4', 'guide.substitution', 'calc', null, [L`f(x)=x^2,\quad f(4)=4^2=16`]],
   ['x*y+z; x=2; y=3; z=4', 'guide.substitution', 'calc', null, [L`xy+z=2\cdot3+4=10`]],

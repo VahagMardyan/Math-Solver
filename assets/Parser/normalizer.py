@@ -13,7 +13,7 @@ class LatexNormalizer:
     }
     TRANSLATION = str.maketrans({
         "≤": "<=", "≥": ">=", "≠": "!=", "∞": "oo", "×": "*", "÷": "/", "−": "-",
-        "²": "^2", "³": "^3",
+        "²": "^2", "³": "^3", "′": "'", "″": "''",
     })
 
     def __init__(self, functions: FunctionRegistry, symbols: SymbolRegistry):

@@ -1,4 +1,4 @@
-# Math Solver 1.1.0 architecture
+# Math Solver architecture
 
 ## Follow one expression
 
@@ -19,18 +19,43 @@ The former top-level Python entry points `assets.mathcore`, `assets.math_engine`
 | --- | --- |
 | Engine | JSON boundary, worker lifecycle, operation dispatch, shared result formatting |
 | Parser | Symbol and function registries, LaTeX, tokenization, AST visitor and evaluation |
-| Algebra | Expression transforms, simultaneous variable substitution, function calls and complex numbers |
+| Algebra | Expression transforms, substitution, function calls, complex numbers and polynomial operations |
 | Guide | Searchable examples, calculator definitions and rendered formulas for both platforms |
-| Calculus | Derivative, integral, limit and ODE strategies and their input forms |
+| Calculus | Derivatives, integrals, limits, initial values and coupled differential equations |
+| Series | Local expansions, Fourier projections, sums, products and convergence tests |
+| Logic | Boolean grammar, truth tables, exact Karnaugh group selection and map rendering |
+| Conversion | Integer bases, fixed-width operations and binary32/64 encoding and decoding |
+| Interpolation | Editable node table, exact interpolation strategies and extrapolation |
+| History | Device-local snapshots, result previews and restoration of calculation inputs |
 | Relations | Forms, equation strategies, numerical fallback, inequalities and linear regions |
 | Matrices | Matrix editor and per-request matrix calculations |
-| Graph | Canvas, gestures, expression validation and cached sampling |
+| Graph | Interactive graphs and sampled comparison curves for series and interpolation |
 | Statistics | Counting, descriptive statistics, distributions, regression, charts and formula reference |
 | UI | Application startup, mode registry, input strategies, keyboard, shared formula rendering and result display |
 | Languages | Translator and UTF-8 JSON dictionaries |
 | Vendor | Offline Pyodide, MathLive, fonts, jStat and their licenses |
 
 The JavaScript statistics lab computes locally. Each view owns its controls and captures one mode's state. `StatisticsLab` caches inputs by mode. Its views share rendering helpers from `widgets.js`. Python's exact counting and summary functions are separate from the JavaScript numeric models.
+
+## Series and interpolation
+
+[LocalExpansion](assets/Series/expansions.py) checks both sides of the center and retains integer powers up to the requested degree. Maclaurin fixes the center at zero. Laurent also allows negative powers. Fourier uses the full interval length as the period and projects onto sine and cosine harmonics. [SequenceOperation](assets/Series/sequences.py) shares index binding and validation between sums, products and convergence tests. A per-request evaluator preserves symbolic index-dependent factorials.
+
+[Interpolation](assets/Interpolation/methods.py) sorts and validates a node table once. It delegates each fit to a method registered by name. The natural cubic spline solves a tridiagonal system for knot curvatures. Piecewise methods extend the outer segment for explicit extrapolation. To add a method, register a new strategy, extend the list in [forms.js](assets/Interpolation/forms.js), and add its label, formulas and tests.
+
+[CurveSampler](assets/Graph/comparison.py) samples the original and approximating expressions on the same grid. Invalid real samples become JSON nulls. [ComparisonChart](assets/Graph/comparison.js) reuses the lab canvas and gesture handling. The graph is a finite preview. Exact evaluations at a requested x use the symbolic expression.
+
+[Operation definitions](assets/Guide/operations.js) provide the runnable guide examples and formula rows shown below answers. Both render through FormulaView. [CalculationHistory](assets/History/history.js) gets its storage from the composition root and stores up to 50 input snapshots and short answer previews. Live statistics views use explicit saving to avoid a record for every keystroke. Restoring a record repopulates its form for editing.
+
+## Specialized inputs and convergence tests
+
+[BooleanAlgebra](assets/Logic/operation.py) adapts the supplied truth table generator. [LogicParser](assets/Logic/truth_table.py) compiles a restricted operator grammar to bit operations. [KarnaughMap](assets/Logic/karnaugh.py) merges adjacent groups, including opposite edges and layers. Memoized covering minimizes term count first and literal count second. The JS view uses the same cell indices to display the table and highlight groups.
+
+[BaseConverter](assets/Conversion/operation.py) dispatches to the integer, IEEE encoder or IEEE decoder strategy. The [word parser](assets/Conversion/words.py) masks intermediate results to the chosen width. Arithmetic right shifts replicate the top bit regardless of the output display setting. Binary32 rounds the exact decimal ratio to nearest with ties to even. Binary64 uses the standard double conversion. The decoder preserves the original bit pattern, including NaN payloads. Nonfinite decimal outputs cross the JSON boundary as strings.
+
+Both modes use literal text input on Windows and Android. Each mode registers its own result view with the UI mode registry. The [digital guide](assets/Guide/digital.js) and [series guide](assets/Series/criteria.js) supply formula rows and runnable examples.
+
+[ConvergenceTests](assets/Series/criteria.py) dispatches manual requests to one criterion. Each returns a verdict with its identifier, any computed value and an optional reason. Auto checks simple power terms and tries applicable tests before consulting SymPy. The fallback is labeled SymPy because the library only returns the conclusion.
 
 ## Calculate with variables
 
@@ -71,7 +96,10 @@ assert engine.solve({"mode": "calc", "text": "sqr(3)"})["plain"] == "9"
 
 ## Extend the JavaScript application
 
-- [ModeRegistry](assets/UI/modes.js) accepts new forms before the calculator mounts. [Editor](assets/UI/editor.js) delegates input to native desktop or MathLive strategies.
+- [ModeRegistry](assets/UI/modes.js) accepts new forms before the calculator mounts. [Editor](assets/UI/editor.js) delegates input to native text or MathLive strategies. Results use MathLive in both modes.
+- On Android, [InputSwitch](assets/UI/input-switch.js) saves the keyboard preference and restores focus after switching. The calculator rebuilds the form with its current values or redraws the active matrix. Only edits invalidate a result.
+- [ModeSearch](assets/UI/mode-search.js) filters the registry's options by their English and Armenian labels. Selecting a match changes the form. Editing the query preserves the current calculation.
+- The logo calls `Calculator.reset()`. It opens a blank Calculate form and asks the matrix editor, statistics lab, keyboard and guide to reset their temporary state. The worker stays loaded unless a calculation is in progress. Saved history and preferences survive the reset.
 - [DistributionFactory](assets/Statistics/distributions.js) registers builders for the probability laws. A builder returns the density or mass, CDF, survival function, moments and domain. `Distribution` provides shared interval and quantile algorithms. Add controls in `lab-data.js`, parameter limits in `distribution-view.js`, reference formulas in `formulas.js` and labels in both catalogs.
 - To add a language, copy a catalog to `Languages/<code>.json`, translate its values and add an option to the language selector in [index.html](assets/index.html). The application uses those options to load the catalogs. English is the fallback for missing keys.
 

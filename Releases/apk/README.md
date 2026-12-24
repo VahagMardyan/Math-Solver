@@ -1,10 +1,25 @@
 # Math releases
 
-All APKs in this folder use the same signing key. You can install a newer version over an older one without uninstalling Math.
+Version 2.0.0 starts a new Android package. It installs alongside 1.1.0 and earlier releases. The two apps have separate history and settings.
 
 ## Latest release
 
-[Math 1.1.0](Math-1.1.0.apk) requires Android 8.0 or later. It uses the same package name (`am.vahag.math`) and signing certificate as 1.0.0. The Android version code increased from 10 to 11.
+[Math 2.0.0](Math-2.0.0.apk) requires Android 8.0 or later. Its application ID is `org.mathsolver.calculator` and its version code is 12. It uses the same signing certificate as 1.1.0.
+
+- Choose **Phone keyboard** to type or paste expressions, or **Math keyboard** to enter formulas visually. The app remembers your choice. This build keeps version 2.0.0 and version code 12.
+- Search operations by part of a name in Armenian or English. Clear the search to see all operations. Tap **∑ Math** to start a fresh calculation while keeping history, language and angle settings.
+- Restore earlier calculations, resize and fill matrices, and explore series, convergence tests, interpolation and differential equations. The guide includes formulas and examples.
+- Generate truth tables and Karnaugh maps, convert between bases, apply fixed-width bit operations and inspect IEEE 754 binary32 and binary64 values.
+
+SHA-256 of `Math-2.0.0.apk`
+
+```text
+37ed7ad3dddd7e88a3764febd533bfe0afe99034782e692b1375b44c5dd81b2b
+```
+
+## Previous release
+
+[Math 1.1.0](Math-1.1.0.apk) requires Android 8.0 or later and uses the original application ID. Its version code is 11.
 
 In **Calculate**, try `comb(n,k); n=5, k=3` or `gamma(5)`. The function guide now displays formulas on Android and Windows. Search for a function name or alias, then tap an example to insert it.
 
@@ -28,12 +43,13 @@ SHA-256 of `Math-1.1.0.apk`
 | 0.5.0     | Counting, probability, statistics, 14 distributions, 9 regression models and clipboard support                          | [Math-0.5.0.apk](Math-0.5.0.apk)     |
 | 0.5.1     | Symbolic formulas for distributions, regression and statistics, with LaTeX copying                                      | [Math-0.5.1.apk](Math-0.5.1.apk)     |
 | 1.0.0     | Expanded parser with inverse hyperbolic functions and aliases, modular Python and JavaScript, offline language files    | [Math-1.0.0.apk](Math-1.0.0.apk)     |
-| **1.1.0** | Multiple variable assignments, symbolic function reference, Android guide, `avg` and `count`                           | **[Math-1.1.0.apk](Math-1.1.0.apk)** |
+| 1.1.0     | Multiple variable assignments, symbolic function reference, Android guide, `avg` and `count`                           | [Math-1.1.0.apk](Math-1.1.0.apk)     |
+| **2.0.0** | Operation search, logo reset, history, series, interpolation, Boolean algebra, base conversion and IEEE 754             | **[Math-2.0.0.apk](Math-2.0.0.apk)** |
 
 ## Installing
 
 1. Download the latest APK or choose an earlier release from the table.
-2. Open the file on your Android device and tap **Install** or **Update**.
-3. To go back to an older version, uninstall Math first. Uninstalling clears the app's local settings.
+2. Open the file on your Android device and tap **Install**. Android offers **Update** when the installed application ID and signing key match.
+3. If you have an older version, keep it until you have copied any data you need. Uninstalling it clears that version's local data.
 
 [Back to the project README](../../README.md)

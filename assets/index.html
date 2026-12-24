@@ -7,17 +7,39 @@
 <script src="Vendor/MathLive/mathlive.min.js"></script>
 <div id="copied" role="status" hidden></div>
 <main>
-    <header><b>∑</b> Math <div id="angles"><button id="rad">RAD</button><button id="deg">DEG</button></div><select
+    <header>
+        <button type="button" id="resetCalculator" class="row" data-aria="resetCalculator"><b aria-hidden="true">∑</b> Math</button>
+        <div id="angles"><button id="rad">RAD</button><button id="deg">DEG</button></div><select
             id="language" data-aria="language">
             <option value="en">English</option>
             <option value="hy">Հայերեն</option>
         </select></header>
-    <div class="row"><select id="mode" data-aria="operation"></select><button id="example" data-i="example"></button>
+    <div class="row modeRow">
+        <select id="mode" data-aria="operation"></select>
+        <input type="search" id="modeSearch" role="combobox" data-aria="searchOperation"
+               autocomplete="off" spellcheck="false" aria-autocomplete="list"
+               aria-controls="modeMatches" aria-expanded="false">
+        <div id="modeMatches" role="listbox" data-aria="operation" hidden></div>
+        <button id="example" data-i="example"></button>
     </div>
     <div id="deskTools" hidden><button id="helpToggle" data-i="helper" aria-controls="helper"></button><button id="padToggle"
-            data-i="screenPad"></button></div>
+            data-i="screenPad"></button><button id="historyToggle" data-i="history" aria-controls="historyPanel"></button>
+        <button id="saveLab" data-i="saveCalculation" hidden></button>
+    </div>
+    <dialog id="historyPanel" aria-labelledby="historyTitle">
+        <div class="row"><strong id="historyTitle" data-i="history"></strong>
+            <button id="clearHistory" data-i="clearHistory"></button>
+            <button id="closeHistory" data-aria="closeHistory">×</button>
+        </div>
+        <small data-i="historyTip"></small>
+        <div id="historyList"></div>
+    </dialog>
     <div id="lab"></div>
     <div id="panel">
+        <div id="inputMode" role="group" data-aria="keyboard" hidden>
+            <button type="button" id="mathInput" data-i="mathKeyboard"></button>
+            <button type="button" id="phoneInput" data-i="phoneKeyboard"></button>
+        </div>
         <div id="config" class="row"></div>
         <div id="expr"></div>
         <div id="extra"></div>
@@ -25,6 +47,8 @@
     <section id="result" hidden>
         <div id="copyActions"></div><small data-i="answer"></small>
         <div id="answer"></div>
+        <div id="detailOutput"></div>
+        <div id="comparison" class="labPlot" hidden></div>
         <div id="notes"></div>
         <div id="calculationFormulas" hidden></div>
     </section>

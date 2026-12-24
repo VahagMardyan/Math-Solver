@@ -42,12 +42,15 @@ export class FunctionGuide {
     const entries = [...this.reference.entries(query), ...examples, ...this.entries()]
     for (const [code, key, mode, op, lines, names = []] of entries) {
       const terms = [code, locale.searchTerms(key), mode, op, ...names]
+      if (mode) terms.push(locale.searchTerms(mode))
       if (!terms.join(' ').toLowerCase().includes(query)) continue
       const item = node('div', box)
       const button = node('button', item)
       node('code', button, code)
       node('small', button, (mode ? '↗ ' : '') + locale.t(key))
       if (names.length > 1) node('small', button, names.join(' · ')).className = 'aliases'
+      const hint = key + 'Hint'
+      if (locale.has(hint)) node('small', item, locale.t(hint))
       button.onclick = () => {
         if (!this.desktop || innerWidth < 960) this.show(false)
         this.choose(code, mode, op)
@@ -60,6 +63,15 @@ export class FunctionGuide {
       }
     }
     if (!box.children.length) node('small', box, locale.t('emptyGuide'))
+    $('helper').scrollTop = 0
+  }
+
+  reset() {
+    if ($('searchHelp').value) {
+      $('searchHelp').value = ''
+      this.rendered = false
+    }
+    this.show(this.desktop && innerWidth >= 960)
     $('helper').scrollTop = 0
   }
 
@@ -85,7 +97,7 @@ export class FunctionGuide {
         this.editor.field?.focus()
       }
     })
-    this.show(this.desktop && innerWidth >= 960)
+    this.reset()
     if (this.desktop) {
       this.editor.field.focus()
       this.editor.field.select()

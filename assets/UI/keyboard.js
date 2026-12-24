@@ -3,7 +3,7 @@ export const abc = 'abcdefghijklmnopqrstuvwxyz', hellenic = 'αβγδεζηθι�
 const layouts = [
   'a/b √ xⁿ ( ) ⌫ 7 8 9 ÷ x AC 4 5 6 × y π 1 2 3 − ← → 0 . = + ↑ ↓',
   'sin cos tan cot ln ⌫ asin acos atan abs log AC √ ∛ ⁿ√ x² xⁿ x π e ∞ exp ← → ( ) , × ↑ ↓',
-  "x y z = < ⌫ π e ∞ ≤ > AC y′ y″ ; , ≥ × ( ) + − ← → a/b √ xⁿ ⅈ ↑ ↓ ! !! !n nPk nCk n!ₖ"]
+  "x y z = < ⌫ π e ∞ ≤ > AC y′ y″ ; , ≥ × ( ) + − ← → a/b √ xⁿ ⅈ ↑ ↓ ! !! !n nPk nCk n!ₖ z′ z″ w′ w″ u′ u″"]
 export class Keyboard {
   constructor(editor, t) {
     this.t = t
@@ -11,6 +11,11 @@ export class Keyboard {
     this.tab = 0
     this.isGreek = false
     this.caps = false
+  }
+  reset() {
+    this.isGreek = this.caps = false
+    document.body.classList.remove('showPad')
+    this.render(0)
   }
   render(i = this.tab) {
     this.tab = i; $('keys').replaceChildren(); $('tabs').replaceChildren()

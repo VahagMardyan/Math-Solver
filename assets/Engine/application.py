@@ -6,11 +6,18 @@ import sympy as s
 from .engine import MathEngine
 from ..Algebra.complex_numbers import ComplexNumber
 from ..Algebra.substitution import Calculate
+from ..Algebra.polynomials import CompleteSquare, PartialFractions, PolynomialDivision, PrimeFactors
 from ..Algebra.transforms import ExpressionTransform
 from ..Calculus.operations import Derivative, DifferentialEquation, Integral, Limit
+from ..Calculus.differential import DifferentialSystem, ImplicitDerivative, InitialValueProblem
+from ..Conversion.operation import BaseConverter
+from ..Logic.operation import BooleanAlgebra
 from ..Graph.graph import Graph, GraphSampler
+from ..Interpolation.methods import Interpolation
 from ..Matrices.operations import LegacyMatrixOperation, MatrixOperation
 from ..Relations.solver import RelationSolver
+from ..Series.expansions import Fourier, Laurent, LocalExpansion, Maclaurin
+from ..Series.sequences import Aggregate, Convergence, PowerSeries
 
 
 def default_operations():
@@ -18,8 +25,26 @@ def default_operations():
     legacy = LegacyMatrixOperation()
     return {
         "calc": Calculate(),
+        "boolean": BooleanAlgebra(),
+        "baseConverter": BaseConverter(),
         "expand": ExpressionTransform(s.expand),
         "factor": ExpressionTransform(s.factor),
+        "primeFactors": PrimeFactors(),
+        "completeSquare": CompleteSquare(),
+        "partialFractions": PartialFractions(),
+        "polyDivide": PolynomialDivision(),
+        "implicit": ImplicitDerivative(),
+        "cauchy": InitialValueProblem(),
+        "odeSystem": DifferentialSystem(),
+        "taylor": LocalExpansion(),
+        "maclaurin": Maclaurin(),
+        "fourier": Fourier(),
+        "laurent": Laurent(),
+        "powerSeries": PowerSeries(),
+        "summation": Aggregate(s.Sum),
+        "product": Aggregate(s.Product),
+        "convergence": Convergence(),
+        "interpolation": Interpolation(),
         "trig": ExpressionTransform(s.trigsimp),
         "solve": relations,
         "system": relations,
