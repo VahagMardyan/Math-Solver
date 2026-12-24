@@ -41,6 +41,7 @@
             <button type="button" id="phoneInput" data-i="phoneKeyboard"></button>
         </div>
         <div id="config" class="row"></div>
+        <small id="graphHint" data-i="graphHint" hidden></small>
         <div id="expr"></div>
         <div id="extra"></div>
     </div>
@@ -53,10 +54,16 @@
         <div id="calculationFormulas" hidden></div>
     </section>
     <section id="chart" hidden>
+        <div id="graphSelection" class="rangeSelection" hidden></div>
         <canvas id="plot"></canvas>
         <div class="row"><output id="coords"></output><button id="minus">−</button><button id="plus">+</button><button
                 id="reset">⌂</button></div>
         <small data-i="gestures"></small>
+        <div id="graphMarks" hidden></div>
+        <output id="graphPoint" aria-live="polite" hidden></output>
+        <div id="graphLegend" hidden></div>
+        <small id="graphToggle" data-i="graphToggle" hidden></small>
+        <div id="graphAnalysis"></div>
     </section>
     <div id="pad">
         <div class="row" id="tabs"></div>

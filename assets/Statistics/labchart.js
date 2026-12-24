@@ -1,8 +1,12 @@
+import { ChartRange } from '../Graph/chart-range.js'
+import { GraphBounds } from '../Graph/bounds.js'
+
 // A chart owns its viewport. Distribution handles and traces are in data coordinates.
 export class LabChart {
     constructor(container, labels) {
         const el = (type, parent, caption = '') => { let e = document.createElement(type); e.textContent = caption; parent.append(e); return e }
         this.root = container
+        this.t = labels.t
         const top = el('div', container); top.className = 'plotControls'
         this.title = el('strong', top)
         for (const [txt, alt, f] of [['−', labels.out, .72], ['+', labels.in, 1.4], ['⌂', labels.home, 0]]) {
@@ -11,6 +15,10 @@ export class LabChart {
         }
         this.canvas = el('canvas', container); this.canvas.tabIndex = 0
         this.readout = el('output', container)
+        this.range = new ChartRange(container, labels.t, bounds => {
+            this.bounds = new GraphBounds(bounds)
+            this.reset()
+        })
         this.hint = el('small', container, labels.tip)
         this.ptr = new Map()
         this.events()
@@ -21,17 +29,27 @@ export class LabChart {
         this.opts = opts
         this.title.textContent = opts.title
         this.canvas.setAttribute('aria-label', opts.title)
-        if (!keep || !this.view) this.reset()
+        if (!keep || !this.view) {
+            this.bounds = new GraphBounds(null)
+            this.range.clear()
+            this.reset()
+        }
         else this.schedule()
     }
-    reset() { this.view = [...this.opts.domain]; this.trace = null; this.schedule() }
+    reset() {
+        this.bounds.caption(this.range.selection, this.t)
+        this.home = this.bounds.initial(this.opts.domain)
+        this.view = [...this.home]
+        this.trace = null
+        this.schedule()
+    }
     schedule() { cancelAnimationFrame(this.timer); this.timer = requestAnimationFrame(() => this.paint()) }
     zoom(f, r) {
         if (!this.opts) return
-        const [l, h] = this.view, w = h - l, d = this.opts.domain, base = d[1] - d[0]
+        const [l, h] = this.view, w = h - l, base = this.home[1] - this.home[0]
         const nw = Math.max(this.opts.integer ? Math.min(2, base) : base / 1500, Math.min(base * 6, w / f))
         const start = l + (w - nw) * r
-        this.view = [start, start + nw]; this.schedule()
+        this.view = this.bounds.constrain(start, start + nw); this.schedule()
     }
     events() {
         const c = this.canvas, P = this.ptr
@@ -83,7 +101,7 @@ export class LabChart {
                 this.opts.move(this.drag, this.opts.integer ? Math.round(v) : +v.toPrecision(6))
             } else {
                 const dx = (x - old[0]) * (this.view[1] - this.view[0]) / this.W
-                this.view = this.view.map(v => v - dx)
+                this.view = this.bounds.constrain(this.view[0] - dx, this.view[1] - dx)
             }
             this.trace = null; P.set(e.pointerId, [x, e.clientY]); this.schedule()
         }
@@ -191,7 +209,8 @@ export class LabChart {
         } else if (o.type === 'mass' || o.type === 'step') {
             const start = Math.floor(lo) - 1, end = Math.ceil(hi)
             const stride = Math.max(1, Math.ceil((end - start) / 5000))
-            for (let k = start; k <= end; k += stride) {
+            for (let i = 0; i * stride <= end - start && i <= 5000; i++) {
+                const k = start + i * stride
                 const v = o.fn(k)
                 if (o.type === 'mass') bar(k, v, .76 * stride, selected(k))
                 else {
@@ -244,7 +263,12 @@ export class LabChart {
         if (near && near.x >= lo && near.x <= hi) {
             line(X(near.x), T, X(near.x), B, ink, 1, [3, 4]); dot(X(near.x), Y(near.y), bright, 5)
             this.readout.textContent = near.txt || 'x = ' + f(near.x, 7) + '   ·   ' + o.yname + ' = ' + f(near.y, 8)
-        } else this.readout.textContent = o.caption || ('x ∈ [' + f(lo) + ', ' + f(hi) + ']')
+        } else {
+            const visible = GraphBounds.notation(f(lo), f(hi))
+            this.readout.textContent = this.bounds.unbounded
+                ? [o.caption, this.t('rangeVisible'), visible].filter(Boolean).join(' · ')
+                : o.caption || visible
+        }
         g.restore()
         range.forEach((v, i) => {
             if (v != null && X(v) >= L && X(v) <= R) {

@@ -1,4 +1,5 @@
 import { $, node } from '../UI/dom.js'
+import { GraphBounds } from '../Graph/bounds.js'
 
 const storageKey = 'math.history.v1'
 const clone = value => JSON.parse(JSON.stringify(value))
@@ -24,8 +25,11 @@ export class CalculationHistory {
   }
 
   add(request, answer, message = '') {
-    if (JSON.stringify(this.records[0]?.request) === JSON.stringify(request)) return
-    this.records.unshift({request: clone(request), answer: String(answer || '').slice(0, 300),
+    const previous = this.records[0]
+    const preview = String(answer ?? '').slice(0, 300)
+    if (previous?.answer === preview && previous.message === message &&
+        JSON.stringify(previous.request) === JSON.stringify(request)) return
+    this.records.unshift({request: clone(request), answer: preview,
       message, time: Date.now()})
     this.records.length = Math.min(this.limit, this.records.length)
     this.save()
@@ -44,6 +48,18 @@ export class HistoryPanel {
     const dialog = $('historyPanel')
     $('historyToggle').onclick = () => this.open()
     $('closeHistory').onclick = () => dialog.close()
+    // A modal backdrop targets the dialog itself, as does its inner padding.
+    const outside = event => {
+      const {left, right, top, bottom} = dialog.getBoundingClientRect()
+      return event.target === dialog && (event.clientX < left || event.clientX >= right ||
+        event.clientY < top || event.clientY >= bottom)
+    }
+    let startedOutside = false
+    dialog.onpointerdown = event => { startedOutside = outside(event) }
+    dialog.onclick = event => {
+      if (startedOutside && outside(event)) dialog.close()
+      startedOutside = false
+    }
     $('clearHistory').onclick = () => {
       if (this.confirming) {
         this.history.clear()
@@ -63,6 +79,9 @@ export class HistoryPanel {
 
   preview(request) {
     const t = this.locale.t
+    if (request.mode === 'graph' && request.xMin && request.xMax) {
+      return request.text + ' · ' + GraphBounds.notation(request.xMin, request.xMax)
+    }
     if (request.mode === 'convergence') return [
       t(request.criterion === 'auto' ? 'auto' : 'test.' + request.criterion), request.text, request.reference
     ].filter(Boolean).join(' · ')

@@ -4,18 +4,36 @@ from abc import abstractmethod
 import sympy as s
 from ..Engine.engine import Operation, Request
 
-from ..Engine.results import result
+from ..Engine.results import FinalExpression, result
 
 
 class InvalidBounds(ValueError):
     pass
 
 
-class RepeatedCalculus(Operation):
+class CalculusOperation(Operation):
+    """Expose removable singularities before differentiating, integrating or taking limits."""
+
+    @staticmethod
+    def expression(request):
+        expr = request.expression()
+        if len(expr.atoms(s.factorial, s.factorial2)) > 1:
+            expr = s.simplify(expr)
+        # Small fixed lower indices give polynomials. Keep large or symbolic
+        # orders compact instead of constructing a long product.
+        polynomials = {}
+        for term in expr.atoms(s.binomial):
+            n, k = term.args
+            if k.is_Integer and 0 <= k <= 30:
+                polynomials[term] = s.FallingFactorial(n, k) / s.factorial(k)
+        return expr.xreplace(polynomials)
+
+
+class RepeatedCalculus(CalculusOperation):
     """Template Method for successive orders, with the final result shown first."""
 
     def execute(self, request: Request) -> dict:
-        original = request.expression()
+        original = self.expression(request)
         steps = []
         try:
             for order, (variable, value) in enumerate(self.orders(request, original), 1):
@@ -25,7 +43,7 @@ class RepeatedCalculus(Operation):
         if not steps:
             raise ValueError("At least one order is required")
         _, _, value = steps.pop()
-        notes = [["step", s.latex(v), f"{i} ({name})"]
+        notes = [["step", s.latex(FinalExpression.compact_rational(v)), f"{i} ({name})"]
                  for i, name, v in reversed(steps)]
         return self.finish(request, original, value, notes)
 
@@ -85,16 +103,36 @@ class Integral(RepeatedCalculus):
         return result(value, notes, suffix)
 
 
-class Limit(Operation):
+class Limit(CalculusOperation):
+    @classmethod
+    def one_sided(cls, expr, variable, point, direction):
+        # Min and Max are continuous on the extended reals when every
+        # argument has a definite limit, including nested median formulas.
+        if expr.func in (s.Min, s.Max):
+            values = [cls.one_sided(arg, variable, point, direction) for arg in expr.args]
+            if all(v.is_extended_real is True and not v.has(s.AccumBounds, s.Limit)
+                   for v in values):
+                return expr.func(*values)
+        pending = s.Limit(expr, variable, point, dir=direction)
+        try:
+            return pending.doit(deep=False)
+        except (NotImplementedError, ValueError, TypeError, s.PoleError):
+            # A valid symbolic function may not have a known asymptotic rule.
+            return pending
+
     def execute(self, request: Request) -> dict:
-        expr = request.expression()
+        expr = self.expression(request)
         x = request.symbols.letters["x"]
         point = request.parse(request.fields["param"])
-        right = s.limit(expr, x, point, dir="-" if point == s.oo else "+")
+        right = self.one_sided(expr, x, point, "-" if point == s.oo else "+")
         if point.is_finite:
-            left = s.limit(expr, x, point, dir="-")
+            left = self.one_sided(expr, x, point, "-")
+            if left.has(s.Limit) or right.has(s.Limit):
+                return result(s.Limit(expr, x, point, dir="+-"))
             if left != right:
-                return dict(message="dne", notes=[["left", s.latex(left)], ["right", s.latex(right)]])
+                left, right = map(FinalExpression.simplify, (left, right))
+                if left != right:
+                    return dict(message="dne", notes=[["left", s.latex(left)], ["right", s.latex(right)]])
         return result(right)
 
 

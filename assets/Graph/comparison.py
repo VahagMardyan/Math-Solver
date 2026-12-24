@@ -3,6 +3,8 @@ import math
 
 import sympy as s
 
+from .compiler import CurveCompiler
+
 
 def real_value(value):
     if value.free_symbols or value.is_finite is not True or value.is_real is not True:
@@ -24,7 +26,7 @@ class CurveSampler:
         if expression.free_symbols - {self.variable}:
             return []
         try:
-            fn = s.lambdify(self.variable, expression, ["math", "mpmath"])
+            fn = CurveCompiler.compile(self.variable, expression)
         except (ValueError, TypeError, NotImplementedError, SyntaxError):
             return []
         values = []

@@ -4,6 +4,21 @@ Version 2.0.0 starts a new Android package. It installs alongside 1.1.0 and earl
 
 ## Latest release
 
+[Math 2.1.0](Math-2.1.0.apk) requires Android 8.0 or later. Its version code is 13. It uses the same application ID and signing certificate as 2.0.0 and can update that installation in place.
+
+- Plot up to seven functions together. Set finite or infinite x bounds and tap a marked zero, extremum or inflection point to inspect its coordinates.
+- Open the analysis for a curve to see its real domain, range, signs, parity, periodicity, derivatives, monotonicity and curvature. The guide includes the same formulas.
+- Use symbolic factorials and other registered functions across operations. Results are simplified before display and copying. Try `random(1,6)` or `round(-2.5)`.
+- Swipe long formulas horizontally and dismiss history by tapping outside the panel.
+
+SHA-256 of `Math-2.1.0.apk`
+
+```text
+d24dc96250eecd088f473f7a67da335a8aafde1cc2e09192e5e9b149e2a03907
+```
+
+## Version 2.0.0
+
 [Math 2.0.0](Math-2.0.0.apk) requires Android 8.0 or later. Its application ID is `org.mathsolver.calculator` and its version code is 12. It uses the same signing certificate as 1.1.0.
 
 - Choose **Phone keyboard** to type or paste expressions, or **Math keyboard** to enter formulas visually. The app remembers your choice. This build keeps version 2.0.0 and version code 12.
@@ -17,7 +32,7 @@ SHA-256 of `Math-2.0.0.apk`
 37ed7ad3dddd7e88a3764febd533bfe0afe99034782e692b1375b44c5dd81b2b
 ```
 
-## Previous release
+## Version 1.1.0
 
 [Math 1.1.0](Math-1.1.0.apk) requires Android 8.0 or later and uses the original application ID. Its version code is 11.
 
@@ -44,7 +59,8 @@ SHA-256 of `Math-1.1.0.apk`
 | 0.5.1     | Symbolic formulas for distributions, regression and statistics, with LaTeX copying                                      | [Math-0.5.1.apk](Math-0.5.1.apk)     |
 | 1.0.0     | Expanded parser with inverse hyperbolic functions and aliases, modular Python and JavaScript, offline language files    | [Math-1.0.0.apk](Math-1.0.0.apk)     |
 | 1.1.0     | Multiple variable assignments, symbolic function reference, Android guide, `avg` and `count`                           | [Math-1.1.0.apk](Math-1.1.0.apk)     |
-| **2.0.0** | Operation search, logo reset, history, series, interpolation, Boolean algebra, base conversion and IEEE 754             | **[Math-2.0.0.apk](Math-2.0.0.apk)** |
+| 2.0.0     | Operation search, logo reset, history, series, interpolation, Boolean algebra, base conversion and IEEE 754             | [Math-2.0.0.apk](Math-2.0.0.apk)     |
+| **2.1.0** | Function analysis, multiple curves, finite and infinite bounds, symbolic functions and simplified results            | **[Math-2.1.0.apk](Math-2.1.0.apk)** |
 
 ## Installing
 

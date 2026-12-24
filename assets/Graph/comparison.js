@@ -27,6 +27,7 @@ export class ComparisonChart {
     const padding = (hi - lo || Math.abs(lo) || 1) * .08
     root.hidden = false
     this.chart = new LabChart(root, {
+      t,
       in: t('lab.zoomIn'), out: t('lab.zoomOut'), home: t('lab.resetView'),
       tip: t('lab.tapToInspectDragToPanPinch')
     })

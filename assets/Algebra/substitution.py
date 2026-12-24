@@ -76,9 +76,9 @@ class Calculate(Operation):
             bindings = substitution.assignments(assignments) if separator else {}
         except (ValueError, TypeError, ArithmeticError):
             return {"error": "invalidSubstitution"}
-        # Bind inputs before evaluating calls, including numeric-only functions such as comb.
+        # Bind all inputs before choosing the numeric or symbolic evaluation path.
         value = substitution.parse(expression, bindings)
-        response = result(s.simplify(value))
+        response = result(value)
         if trace.functions:
             response["functions"] = list(trace.functions.values())
         return response

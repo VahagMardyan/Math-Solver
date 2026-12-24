@@ -248,6 +248,8 @@ async function checkModeSearch(page, select, mobile) {
   assert.ok((await matches.allTextContents()).every(label => label.toLowerCase().includes('շարք')))
   await input.fill('  ՖՈՒՐ  ')
   assert.deepEqual(await filtered(), ['fourier'])
+  await input.fill('ֆունկցիայի վերլուծություն')
+  assert.deepEqual(await filtered(), ['graph'])
   await input.fill('no-such-operation')
   assert.ok(await page.isVisible('#modeMatches [role=status]'))
   assert.equal(await page.inputValue('#mode'), 'calc')
@@ -298,6 +300,16 @@ async function checkOperations(page, select, click) {
       assert.ok(await page.locator('.curveLegend span').count() >= 2)
     }
     if (mode === 'maclaurin') {
+      await page.locator('#comparison .chartRange summary').click()
+      const bounds = page.locator('#comparison .chartRange input')
+      await bounds.first().fill('-1.5')
+      await bounds.last().fill('1')
+      await bounds.last().press('Enter')
+      await page.waitForFunction(() => document.querySelector('#comparison output').textContent === 'x ∈ [-1.5, 1]')
+      await bounds.last().fill('+inf')
+      await bounds.last().press('Enter')
+      await page.waitForFunction(() => document.querySelector('#comparison output').textContent.startsWith('Visible range · x ∈ [-1.5, '))
+      assert.equal(await page.textContent('#comparison .rangeSelection'), 'Selected range · x ∈ [-1.5, +∞)')
       const previous = await answer.locator('math-field').evaluate(f => f.value)
       await page.locator('.adjustOrder').first().click()
       await page.waitForSelector('#comparison canvas')
@@ -414,6 +426,66 @@ async function checkDigital(page, select, click, answer) {
   console.log('Karnaugh maps, word operations, IEEE 754, history and six convergence tests passed')
 }
 
+async function checkAnswerAndHistory(page, select, click, answer, mobile) {
+  const enter = async text => {
+    if (mobile) await page.locator('#expr math-field').evaluate((field, source) => { field.value = source }, text)
+    else await page.fill('#expr input', text)
+  }
+  await select('mode', 'diff')
+  await enter(mobile ? '(1+x^{2})\\exp(-x^{2})' : '(1+x**2)exp(-x**2)')
+  const derivative = await answer()
+  assert.ok(!derivative.includes('+') && derivative.includes('3'))
+  const latest = await page.evaluate(() => JSON.parse(localStorage.getItem('math.history.v1'))[0])
+  assert.equal(latest.answer, '-2*x^3*exp(-x^2)')
+  await enter(mobile ? '\\frac{x^{4}}{(1+x)^{3}}' : 'x**4/(1+x)**3')
+  await page.fill('#order', '2')
+  const second = await answer()
+  assert.equal(second.split('+').length, 2)
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('math.history.v1'))[0].answer),
+               '12*x^2/(x + 1)^5')
+  await select('mode', 'expand')
+  await enter(mobile ? '(x+1)^{18}' : '(x+1)^18')
+  assert.ok(await answer())
+  assert.ok(await page.locator('#answer').evaluate(el => el.scrollWidth > el.clientWidth))
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth))
+  if (mobile) await swipeAnswer(page)
+  await click('historyToggle')
+  const tap = (x, y) => mobile ? page.touchscreen.tap(x, y) : page.mouse.click(x, y)
+  const panel = page.locator('#historyPanel')
+  const rect = await panel.boundingBox()
+  await tap(rect.x + 8, rect.y + 24)
+  assert.ok(await panel.isVisible())
+  await tap(4, rect.y + rect.height / 2)
+  await panel.waitFor({state: 'hidden'})
+  assert.ok(await page.isVisible('#answer math-field'))
+  console.log('Simplified derivative, long answers and history backdrop passed')
+}
+
+async function swipeAnswer(page) {
+  const box = page.locator('#answer')
+  await box.scrollIntoViewIfNeeded()
+  const {x,y,width,height} = await box.boundingBox()
+  const session = await page.context().newCDPSession(page)
+  const move = async (type, ratio) => session.send('Input.dispatchTouchEvent', {
+    type, touchPoints: ratio == null ? [] : [{x:x+width*ratio, y:y+height/2}]
+  })
+  for (const direction of [1, -1]) {
+    const start = direction === 1 ? 0.88 : 0.12
+    await move('touchStart', start)
+    for (let i=1; i<=9; i++) {
+      await move('touchMove', start - direction * i * 0.08)
+      await page.waitForTimeout(24)
+    }
+    await page.waitForTimeout(130)
+    await move('touchEnd')
+    await page.waitForFunction(dir => {
+      const offset = document.querySelector('#answer').scrollLeft
+      return dir === 1 ? offset > 80 : offset < 40
+    }, direction, {timeout: 3000})
+  }
+  await session.detach()
+}
+
 async function check(browser, mobile) {
   const origin = mobile ? 'https://appassets.androidplatform.net' : 'http://localhost'
   const context = await browser.newContext({
@@ -464,6 +536,29 @@ async function check(browser, mobile) {
   await checkModeSearch(page, select, mobile)
   if (mobile) await checkPhoneKeyboard(page, select, click, answer)
   else assert.ok(await page.isHidden('#inputMode'))
+  await select('mode', 'limit')
+  if (mobile) {
+    await page.locator('#expr math-field').evaluate(f => { f.value = '\\frac{x!}{2(x-2)!}' })
+    await page.locator('#extra math-field').evaluate(f => { f.value = '\\infty' })
+  } else {
+    await page.fill('#expr input', 'x!/(2(x-2)!)')
+    await page.fill('#extra input', 'oo')
+  }
+  assert.equal(await answer(), '\\infty')
+  console.log('Symbolic factorial limit passed')
+  await checkAnswerAndHistory(page, select, click, answer, mobile)
+  await select('mode', 'calc')
+  if (mobile) {
+    await page.locator('#expr math-field').evaluate(f => {
+      f.value = '\\operatorname{round}(\\operatorname{random}(-2.5,-2.5))'
+    })
+  } else {
+    await page.fill('#expr input', 'round(random(-2.5,-2.5))')
+  }
+  assert.equal(await answer(), '-3')
+  await page.locator('#calculationFormulas details summary').click()
+  await page.waitForSelector('#calculationFormulas .formulaRow [data-latex]')
+  assert.equal(await page.locator('#calculationFormulas [data-latex]').count(), 4)
   await checkOperations(page, select, click)
   await checkDigital(page, select, click, answer)
   for (const mode of ['calc', 'solve', 'system', 'complex', 'integral', 'limit']) {
@@ -520,13 +615,23 @@ async function check(browser, mobile) {
   assert.ok((await formulas.locator('[data-latex]').last().getAttribute('data-latex')).endsWith('=24'))
   await select('language', 'hy')
   assert.ok((await formulas.textContent()).includes('Գամմա'))
-  for (const [query, result] of [['comb(n', '10'], ['avg', '4'], ['count(', '3']]) {
+  for (const [query, result] of [['comb(n', '10'], ['avg', '4'], ['count(', '3'], ['round(', '-3']]) {
     if (mobile) await click('helpToggle')
     await page.fill('#searchHelp', query)
     await page.locator('#guide button').first().click()
     assert.equal(await answer(), result)
     await select('mode', 'calc')
   }
+  for (const [query, lo, hi] of [['random()', 0, 1], ['random(1,6)', 1, 6]]) {
+    if (mobile) await click('helpToggle')
+    await page.fill('#searchHelp', query)
+    await page.locator('#guide button').first().click()
+    assert.ok(await answer())
+    const value = await page.evaluate(() => Number(JSON.parse(localStorage.getItem('math.history.v1'))[0].answer))
+    assert.ok(lo <= value && value <= hi, query + ' outside the interval')
+    await select('mode', 'calc')
+  }
+  console.log('Rounding, uniform draws and bilingual guide examples passed')
   await select('language', 'en')
   if (!mobile) {
     await page.fill('#searchHelp', 'arcsec')
@@ -545,8 +650,29 @@ async function check(browser, mobile) {
   assert.equal(await answer(), '0')
   await select('mode', 'graph')
   await click('example')
+  const setBounds = async (lo, hi) => {
+    for (const [id, value] of [['xMin', lo], ['xMax', hi]]) {
+      const field = page.locator('#' + id)
+      if (mobile) {
+        await field.evaluate((el, v) => {
+          el.value = v
+          el.dispatchEvent(new Event('input', {bubbles: true}))
+        }, value)
+      } else await field.fill(value)
+    }
+  }
+  const expectRange = (lo, hi) => page.waitForFunction(
+    range => document.getElementById('coords').textContent === range, 'x ∈ [' + lo + ', ' + hi + ']')
+  const pi = mobile ? '\\pi' : 'pi'
+  await setBounds('-' + pi, pi)
   await click('go')
   await page.waitForSelector('#chart:not([hidden])')
+  await expectRange(-3.1416, 3.1416)
+  assert.equal(await page.locator('#graphLegend button').count(), 3)
+  assert.equal(await page.locator('#graphAnalysis details').count(), 3)
+  await page.locator('#graphAnalysis summary').first().click()
+  await page.locator('#graphAnalysis [data-property="period"] [data-latex]').first().waitFor()
+  assert.ok((await page.locator('#graphAnalysis [data-property="period"] [data-latex]').first().getAttribute('data-latex')).includes('\\pi'))
   await click('plus')
   await page.waitForFunction(() => {
     const canvas = document.getElementById('plot')
@@ -556,6 +682,112 @@ async function check(browser, mobile) {
     }
     return false
   })
+  await select('mode', 'graph')
+  const curves = 'x;2x;3x;4x;5x;6x;7x'
+  if (mobile) await page.locator('#expr math-field').evaluate((el, text) => { el.value = text }, curves)
+  else await page.fill('#expr input', curves)
+  await click('go')
+  await page.waitForSelector('#chart:not([hidden]) #graphLegend button')
+  const toggles = page.locator('#graphLegend button')
+  assert.equal(await toggles.count(), 7)
+  await page.locator('#plot').click()
+  await page.waitForFunction(() => Array.from(document.querySelectorAll('#graphLegend output'))
+    .every(el => el.textContent !== '' && Number.isFinite(Number(el.textContent))))
+  await toggles.first().click()
+  assert.equal(await toggles.first().getAttribute('aria-pressed'), 'false')
+  assert.equal(await page.locator('#graphLegend output').first().textContent(), '')
+  await setBounds('-2', '6')
+  if (mobile) await page.locator('#applyRange').tap()
+  else await page.locator('#xMax').press('Enter')
+  await expectRange(-2, 6)
+  assert.equal(await toggles.first().getAttribute('aria-pressed'), 'false')
+  await click('plus')
+  await expectRange(-0.66667, 4.6667)
+  await click('reset')
+  await expectRange(-2, 6)
+  await setBounds('3', '1')
+  await click('applyRange')
+  await page.waitForSelector('#graphRangeError:visible')
+  assert.ok(await page.isVisible('#chart'))
+  await expectRange(-2, 6)
+  await click('historyToggle')
+  await page.locator('#historyList button').first().click()
+  await click('go')
+  await page.waitForSelector('#chart:not([hidden])')
+  await expectRange(-2, 6)
+  assert.deepEqual(await page.locator('#xMin, #xMax').evaluateAll(fields => fields.map(f => f.value)), ['-2', '6'])
+  await toggles.first().click()
+  await setBounds('', '')
+  await click('applyRange')
+  await page.waitForFunction(() => document.getElementById('coords').textContent !== 'x ∈ [-2, 6]')
+  assert.equal(await toggles.first().getAttribute('aria-pressed'), 'false')
+  await toggles.first().click()
+  assert.equal(await toggles.first().getAttribute('aria-pressed'), 'true')
+  console.log('Seven curves, manual bounds, zoom, reset, history and visibility passed')
+  const inf = mobile ? '\\infty' : 'inf'
+  for (const [lo, hi, expected] of [['-2', '+' + inf, '[-2, +∞)'], ['-' + inf, '3', '(−∞, 3]'], ['-' + inf, inf, '(−∞, +∞)']]) {
+    await setBounds(lo, hi)
+    await click('applyRange')
+    await page.waitForFunction(value => document.querySelector('#graphSelection').textContent === value, 'Selected range · x ∈ ' + expected)
+    const visible = await page.textContent('#coords')
+    assert.match(visible, /^Visible range · x ∈ \[[-\d.]+, [-\d.]+\]$/)
+    if (lo === '-2') assert.ok(visible.includes('[-2, '))
+    if (hi === '3') assert.ok(visible.endsWith(', 3]'))
+    await click('minus')
+    const wider = await page.textContent('#coords')
+    assert.notEqual(wider, visible)
+    if (lo === '-2') assert.ok(wider.includes('[-2, '))
+    if (hi === '3') assert.ok(wider.endsWith(', 3]'))
+    await click('reset')
+    assert.equal(await page.textContent('#coords'), visible)
+  }
+  await click('historyToggle')
+  assert.ok((await page.locator('#historyList code').first().textContent()).includes('x ∈ (−∞, +∞)'))
+  await page.locator('#historyList button').first().click()
+  await click('go')
+  await page.waitForSelector('#chart:not([hidden]) #graphSelection:visible')
+  assert.equal(await page.textContent('#graphSelection'), 'Selected range · x ∈ (−∞, +∞)')
+  console.log('Unbounded ranges, finite viewports, zoom and history passed')
+  await select('mode', 'graph')
+  if (mobile) await page.locator('#expr math-field').evaluate(el => { el.value = 'x^3-3x' })
+  else await page.fill('#expr input', 'x^3-3x')
+  await setBounds('-3', '3')
+  await click('applyRange')
+  await page.waitForSelector('#graphAnalysis details[open] .studyRow', {timeout: 25000})
+  await expectRange(-3, 3)
+  const study = page.locator('#graphAnalysis details[open]')
+  assert.equal(await study.locator('.studyRule').count(), 16)
+  assert.ok((await study.textContent()).includes('Odd'))
+  assert.deepEqual(await study.locator('[data-latex]').evaluateAll(els =>
+    els.filter(el => MathLive.validateLatex(el.dataset.latex).length).map(el => el.dataset.latex)), [])
+  const plot = page.locator('#plot')
+  await plot.evaluate(el => el.scrollIntoView({block:'center'}))
+  await page.waitForFunction(() => {
+    const c = document.querySelector('#plot')
+    const pixels = c.getContext('2d').getImageData(0,0,c.width,c.height).data
+    for (let i=0; i<pixels.length; i+=4) if (pixels[i] === 0 && pixels[i+1] === 131 && pixels[i+2] === 110) return true
+    return false
+  })
+  const box = await plot.boundingBox()
+  const tap = async (x,y) => {
+    const position = {x: (x+3)*box.width/6, y: box.height/2 - y*Math.min(box.width, box.height)/12}
+    if (mobile) await plot.tap({position})
+    else await plot.click({position})
+  }
+  await tap(-1,2)
+  assert.match(await page.textContent('#graphPoint'), /Local maxima.*\(-1, 2\)/)
+  await tap(0,0)
+  assert.match(await page.textContent('#graphPoint'), /Zeros.*Inflection points/)
+  await select('language', 'hy')
+  assert.ok((await study.textContent()).includes('Շրջման կետեր'))
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  if (mobile) await click('helpToggle')
+  await page.fill('#searchHelp', 'Շրջման կետեր')
+  await page.locator('#guide .guideFormulas [data-latex]').first().waitFor()
+  const criterion = await study.locator('[data-property="inflections"] .studyRule [data-latex]').first().getAttribute('data-latex')
+  assert.equal(await page.locator('#guide .guideFormulas [data-latex]').first().getAttribute('data-latex'), criterion)
+  if (mobile) await click('closeHelp')
+  console.log('Graph analysis, markers and matching guide criteria passed')
   await page.locator('#resetCalculator').click()
   assert.ok(await page.isHidden('#chart'))
   for (const [mode, selector, count] of [

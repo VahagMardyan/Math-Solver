@@ -1,6 +1,7 @@
 import { operationExamples } from './operations.js'
 import { criterionExamples } from '../Series/criteria.js'
 import { digitalExamples } from './digital.js'
+import { studyExamples } from '../Graph/rules.js'
 
 // Complete inputs supplement function examples from the parser reference.
 const L = String.raw
@@ -8,6 +9,8 @@ export const examples = [
   ...operationExamples,
   ...criterionExamples,
   ...digitalExamples,
+  ...studyExamples,
+  ['random()', 'fn.random', null, null, [L`\operatorname{random}()\sim\mathcal{U}([0,1])`]],
   ['comb(n,k); n=5, k=3', 'guide.substitution', 'calc', null, ['\\binom{5}{3}=\\frac{5!}{3!2!}=10']],
   ['x^2; x=4', 'guide.substitution', 'calc', null, [L`f(x)=x^2,\quad f(4)=4^2=16`]],
   ['x*y+z; x=2; y=3; z=4', 'guide.substitution', 'calc', null, [L`xy+z=2\cdot3+4=10`]],
@@ -40,5 +43,7 @@ export const examples = [
   ['x+y', 'guide.integralChooseBoundsBelow', 'integral', null, [L`\int_a^bf(x)\,dx=F(b)-F(a),\quad F'=f`]],
   ['sin(x)/x', 'guide.limitX0', 'limit', null, [L`\lim_{x\to0}\frac{\sin x}x=1`]],
   ["y''+y=0", 'guide.differentialEquation', 'ode', null, [L`y=C_1\cos x+C_2\sin x`]],
-  ['x*sin(x)', 'guide.interactiveGraph', 'graph', null, [L`y=x\sin x`]]
+  ['x*sin(x)', 'guide.interactiveGraph', 'graph', null, [L`y=x\sin x`]],
+  ['sin(x); cos(x); x/2', 'guide.interactiveGraph', 'graph', null,
+    [L`y_1=\sin x,\quad y_2=\cos x,\quad y_3=x/2`]]
 ]

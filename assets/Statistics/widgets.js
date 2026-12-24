@@ -102,6 +102,7 @@ export function createWidgets(lab) {
   function chart(parent, handles = false) {
     if (lab.plot) lab.plot.close()
     lab.plot = new LabChart(parent, {
+      t,
       in: t('lab.zoomIn'), out: t('lab.zoomOut'), home: t('lab.resetView'),
       tip: (handles ? t('lab.dragAOrBToChangeThe') : '') +
         t('lab.tapToInspectDragToPanPinch')

@@ -70,15 +70,16 @@ export class Editor {
     this.invalidate = invalidate
     this.submit = submit
   }
-  math(parent, value = '', readonly = false, input = this.input) {
+  math(parent, value = '', readonly = false, input = this.input, events = {}) {
     if (readonly) return this.output.create(parent, value, true)
     const field = input.create(parent, value)
     field.onfocus = () => { this.field = field }
-    field.addEventListener('input', this.invalidate)
+    field.addEventListener('input', events.input ?? this.invalidate)
     field.addEventListener('keydown', event => {
       if (event.key === 'Enter' && !event.isComposing) {
         event.preventDefault()
-        this.submit()
+        const submit = events.submit ?? this.submit
+        submit()
       }
     })
     return field

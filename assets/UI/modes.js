@@ -6,6 +6,7 @@ import { SequenceForm, ExpansionForm, ConvergenceForm } from '../Series/forms.js
 import { InterpolationForm } from '../Interpolation/forms.js'
 import { BooleanForm, BooleanResult } from '../Logic/view.js'
 import { ConversionForm, ConversionResult } from '../Conversion/view.js'
+import { GraphForm } from '../Graph/form.js'
 
 export class ModeRegistry {
   constructor(entries = {}) {
@@ -62,6 +63,6 @@ export function defaultModes() {
     ode: {sample: "y''+y=0"},
     cauchy: {sample: "y''+y=0", form: new InitialConditionsForm()},
     odeSystem: {sample: "y'=z;z'=-y", form: new InitialConditionsForm(true), className: 'sysField'},
-    graph: {sample: '2\\sin(x)'}
+    graph: {sample: '\\sin(x);\\cos(x);x/2', form: new GraphForm(), search: ['study.title']}
   })
 }

@@ -1,18 +1,18 @@
 """Finite local expansions and Fourier projections with exact coefficients."""
 import sympy as s
 
-from ..Engine.engine import Operation
-from ..Engine.results import result
+from ..Calculus.operations import CalculusOperation
+from ..Engine.results import FinalExpression, result
 from ..Graph.comparison import CurveSampler, real_value
 
 
-class LocalExpansion(Operation):
+class LocalExpansion(CalculusOperation):
     fixed_zero = False
     laurent = False
 
     def execute(self, request):
         x = request.symbols.letters["x"]
-        expr = request.expression()
+        expr = self.expression(request)
         center = s.S.Zero if self.fixed_zero else real_value(request.parse(request.fields.get("center", "0")))
         degree = int(request.fields.get("order", 5))
         if not 0 <= degree <= 30:
@@ -32,8 +32,8 @@ class LocalExpansion(Operation):
                 return {"error": "seriesUnavailable"}
         except (NotImplementedError, ValueError, s.PoleError):
             return {"error": "seriesUnavailable"}
-        approximation = expansion.subs(h, x - center)
-        response = result(approximation, [["expansionAt", "x=" + s.latex(center)]])
+        approximation = FinalExpression.coefficients(expansion, h).subs(h, x - center)
+        response = result(approximation, [["expansionAt", "x=" + s.latex(center)]], preserve_form=True)
         return CurveSampler(x, center-2, center+2).attach(
             response, [("originalCurve", expr), ("approxCurve", approximation)])
 
@@ -46,10 +46,10 @@ class Laurent(LocalExpansion):
     laurent = True
 
 
-class Fourier(Operation):
+class Fourier(CalculusOperation):
     def execute(self, request):
         x = request.symbols.letters["x"]
-        expr = request.expression()
+        expr = self.expression(request)
         lo = real_value(request.parse(request.fields.get("lower", "-pi")))
         hi = real_value(request.parse(request.fields.get("upper", "pi")))
         order = int(request.fields.get("order", 3))
@@ -58,7 +58,7 @@ class Fourier(Operation):
         length = hi - lo
 
         def coefficient(basis):
-            return s.simplify(2 * s.integrate(expr * basis, (x, lo, hi)) / length)
+            return FinalExpression.simplify(2 * s.integrate(expr * basis, (x, lo, hi)) / length)
 
         a0 = coefficient(1)
         notes = [["coefficients", "a_0=" + s.latex(a0)]]
@@ -71,4 +71,4 @@ class Fourier(Operation):
         if total.has(s.Integral, s.nan, s.zoo, s.oo, -s.oo):
             return {"error": "seriesUnavailable"}
         return CurveSampler(x, lo, hi).attach(
-            result(total, notes), [("originalCurve", expr), ("approxCurve", total)])
+            result(total, notes, preserve_form=True), [("originalCurve", expr), ("approxCurve", total)])

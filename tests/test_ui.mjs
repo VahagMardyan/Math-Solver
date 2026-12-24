@@ -7,10 +7,22 @@ import { FunctionReference } from '../assets/Guide/reference.js'
 import { examples } from '../assets/Guide/examples.js'
 import { MatrixEditor } from '../assets/Matrices/matrices.js'
 import { CalculationHistory } from '../assets/History/history.js'
+import { GraphBounds } from '../assets/Graph/bounds.js'
 import { operationExamples, operationRows } from '../assets/Guide/operations.js'
 import { methods } from '../assets/Interpolation/forms.js'
 
 const locales = {}
+const automatic = [-6, 6]
+assert.deepEqual(new GraphBounds(null).initial(automatic), automatic)
+assert.deepEqual(new GraphBounds([null, null]).initial(automatic), automatic)
+assert.deepEqual(new GraphBounds([-2, null]).initial(automatic), [-2, 10])
+assert.deepEqual(new GraphBounds([null, 3]).initial(automatic), [-9, 3])
+assert.deepEqual(new GraphBounds([-2, null]).constrain(-9, 3), [-2, 10])
+assert.deepEqual(new GraphBounds([-2, null]).constrain(10, 20), [10, 20])
+assert.deepEqual(new GraphBounds([null, 3]).constrain(0, 10), [-7, 3])
+assert.equal(GraphBounds.notation('-\\infty', '+oo'), 'x ∈ (−∞, +∞)')
+assert.equal(GraphBounds.notation('−∞', '1/2'), 'x ∈ (−∞, 1/2]')
+assert.equal(GraphBounds.notation(0, null), 'x ∈ [0, +∞)')
 for (const code of ['en', 'hy']) {
   const url = new URL('../assets/Languages/' + code + '.json', import.meta.url)
   locales[code] = JSON.parse(await readFile(url, 'utf8'))
@@ -59,6 +71,12 @@ history.remove(1)
 assert.equal(new CalculationHistory(storage).records.length, 1)
 history.clear()
 assert.equal(db.size, 0)
+const draw = {mode: 'calc', text: 'random()'}
+history.add(draw, '0.25')
+history.add(draw, '0.75')
+history.add(draw, '0.75')
+assert.deepEqual(new CalculationHistory(storage).records.map(r => r.answer), ['0.75', '0.25'])
+history.clear()
 assert.doesNotThrow(() => new CalculationHistory({getItem() { throw Error() }}).add(request, '3'))
 for (const key of modes.keys()) assert.ok(language.has(key), key)
 modes.register('custom', {sample: 'x'})

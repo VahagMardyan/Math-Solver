@@ -24,6 +24,7 @@ export class ResultView {
     this.clipboard.show(data)
     $('result').hidden = !!data.graph
     $('answer').replaceChildren()
+    $('answer').scrollTo(0, 0)
     $('notes').replaceChildren()
     $('detailOutput').replaceChildren()
     if (!data.error) view?.render($('detailOutput'), data, this.t, this.clipboard)
@@ -38,7 +39,11 @@ export class ResultView {
     const end = notes[0]?.[0] === 'step' ? Math.min(start + 20, notes.length) : notes.length
     for (const [key, value, suffix] of notes.slice(start, end)) {
       if (key) node('div', $('notes'), this.t(key) + (suffix ? ' ' + suffix : ''))
-      if (value) this.editor.math($('notes'), value, true)
+      if (value) {
+        const box = node('div', $('notes'))
+        box.className = 'noteFormula'
+        this.editor.math(box, value, true)
+      }
     }
     if (end < notes.length) {
       const more = node('button', $('notes'), this.t('moreSteps'))

@@ -5,7 +5,7 @@ from dataclasses import dataclass
 import sympy as s
 
 from ..Engine.engine import Operation
-from ..Engine.results import result
+from ..Engine.results import FinalExpression, result
 from ..Graph.comparison import CurveSampler, real_value
 
 
@@ -170,9 +170,9 @@ class Interpolation(Operation):
             label = "interp." + name
             curves.append((label, expr))
             if name != primary:
-                notes.append([label, s.latex(expr)])
+                notes.append([label, s.latex(FinalExpression.simplify(expr))])
             if target is not None:
-                value = s.simplify(expr.subs(x, target))
+                value = FinalExpression.simplify(expr.subs(x, target))
                 notes.append([label, rf"P({s.latex(target)})={s.latex(value)}"])
         if outside:
             left, right = min(left, target), max(right, target)

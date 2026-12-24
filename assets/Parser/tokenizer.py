@@ -123,7 +123,7 @@ class FactorialNotation:
                     raise ValueError("Invalid subfactorial")
                 if tokens[i] == "(":
                     out.append("subfact")
-                elif tokens[i].isdigit():
+                elif tokens[i].isdigit() or (tokens[i].isalpha() and tokens[i] not in self.functions):
                     out.extend(("subfact", "(", tokens[i], ")"))
                     i += 1
                 else:

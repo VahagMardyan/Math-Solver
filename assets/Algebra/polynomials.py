@@ -4,7 +4,7 @@ from abc import abstractmethod
 import sympy as s
 
 from ..Engine.engine import Operation
-from ..Engine.results import result
+from ..Engine.results import FinalExpression, clipboard_text, result
 
 
 class PrimeFactors(Operation):
@@ -40,15 +40,20 @@ class CompleteSquare(PolynomialOperation):
         poly = s.Poly(expression, x)
         if poly.degree() != 2:
             return {"error": "quadraticRequired"}
-        a, b, c = poly.all_coeffs()
-        return result(a * (x + s.cancel(b / (2*a)))**2 + s.cancel(c - b**2/(4*a)))
+        a, b, c = map(FinalExpression.simplify, poly.all_coeffs())
+        if a.is_zero:
+            return {"error": "quadraticRequired"}
+        shift = FinalExpression.simplify(b / (2*a))
+        square = a * (x + shift)**2 + FinalExpression.simplify(c - b**2/(4*a))
+        return result(square, preserve_form=True)
 
 
 class PartialFractions(PolynomialOperation):
     def transform(self, request, expression, x):
         if not expression.is_rational_function(x):
             return {"error": "rationalRequired"}
-        return result(s.apart(expression, x))
+        reduced = FinalExpression.simplify(expression)
+        return result(s.apart(reduced, x), preserve_form=True)
 
 
 class PolynomialDivision(PolynomialOperation):
@@ -57,7 +62,7 @@ class PolynomialDivision(PolynomialOperation):
         if divisor.is_zero:
             return {"error": "zeroError"}
         q, r = s.Poly(expression, x).div(s.Poly(divisor, x))
-        q, r = q.as_expr(), r.as_expr()
+        q, r = (FinalExpression.coefficients(poly.as_expr(), x) for poly in (q, r))
         return {"result": rf"Q={s.latex(q)},\quad R={s.latex(r)}",
-                "plain": f"Q = {q}, R = {r}".replace("**", "^"),
+                "plain": f"Q = {clipboard_text(q)}, R = {clipboard_text(r)}",
                 "notes": [["divisionIdentity", r"P=DQ+R"]]}

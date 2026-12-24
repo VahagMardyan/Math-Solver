@@ -2,7 +2,7 @@
 import sympy as s
 
 from .registry import Angle, FunctionRegistry, FunctionSpec
-from ..Statistics.functions import Counting, Summary
+from ..Statistics.functions import Counting, RealFunctions, Summary
 
 
 class FunctionCatalog:
@@ -10,7 +10,8 @@ class FunctionCatalog:
     def build(cls):
         return FunctionRegistry((
             *cls.trigonometry(), *cls.scalar(), *cls.special(),
-            *Counting.specs(FunctionSpec), *Summary.specs(FunctionSpec),
+            *RealFunctions.specs(FunctionSpec), *Counting.specs(FunctionSpec),
+            *Summary.specs(FunctionSpec),
         ))
 
     @staticmethod
@@ -55,13 +56,13 @@ class FunctionCatalog:
         for fn in (s.re, s.im, s.sign, s.exp, s.floor, s.frac, s.cbrt):
             yield FunctionSpec(fn.__name__, fn)
         yield FunctionSpec("sqrt", s.sqrt, domain=lambda value: (value >= 0,))
-        yield FunctionSpec("root", cls.root, min_args=2, max_args=2)
+        yield FunctionSpec("root", cls.root, min_args=2, max_args=2, symbolic=cls.root)
         yield FunctionSpec("log", s.log, ("ln",), max_args=2, domain=cls.log_domain)
         yield FunctionSpec("Abs", s.Abs, ("abs",))
         yield FunctionSpec("conjugate", s.conjugate, ("conj",))
         yield FunctionSpec("ceiling", s.ceiling, ("ceil",))
-        yield FunctionSpec("Min", s.Min, ("min",), max_args=None)
-        yield FunctionSpec("Max", s.Max, ("max",), max_args=None)
+        yield FunctionSpec("Min", s.Min, ("min",), max_args=None, symbolic=s.Min)
+        yield FunctionSpec("Max", s.Max, ("max",), max_args=None, symbolic=s.Max)
         yield FunctionSpec("Mod", s.Mod, ("mod",), 2, 2)
 
     @staticmethod

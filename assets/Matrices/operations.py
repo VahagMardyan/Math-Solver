@@ -1,6 +1,6 @@
 import sympy as s
 from ..Engine.engine import Operation, Request
-from ..Engine.results import clipboard_text
+from ..Engine.results import FinalExpression, clipboard_text
 
 
 class MatrixOperation(Operation):
@@ -73,7 +73,7 @@ class MatrixCalculation:
             return error('vectorError')
 
     def note(self, key, value="", label=""):
-        self.notes.append([key, s.latex(value) if value != "" else "", label])
+        self.notes.append([key, s.latex(FinalExpression.simplify(value)) if value != "" else "", label])
 
     @staticmethod
     def basis(vectors):
@@ -253,6 +253,7 @@ class MatrixCalculation:
 
     def output(self, ans):
         notes, expression = self.notes, self.expression
+        ans = FinalExpression.simplify(ans)
         out=dict(notes=notes,result=s.latex(ans),plain=clipboard_text(ans))
         if isinstance(ans,s.MatrixBase):
             out['shape']=list(ans.shape)

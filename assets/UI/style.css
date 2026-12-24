@@ -450,6 +450,113 @@ section math-field {
     padding: 4px 14px
 }
 
+#graphHint {
+    color: #426572;
+    line-height: 1.5
+}
+
+.graphRange {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 5px;
+    margin: 8px 2px 4px;
+    font-size: 16px
+}
+
+.graphRange input.typed, .graphRange math-field {
+    width: 100%;
+    min-height: 40px;
+    border: 1px solid #c6d9df;
+    border-radius: 9px
+}
+
+.graphRange input.typed { padding: 6px; font-size: 16px }
+.graphRange button { background: #d9eeea; color: #075f55; font-size: 13px; min-height: 40px }
+#graphRangeError, .labPlot .rangeError { color: #a13922 }
+.rangeSelection {
+    padding: 7px 10px;
+    margin-bottom: 6px;
+    border-radius: 8px;
+    background: #e7f5f1;
+    color: #065f53;
+    font: 600 14px/1.4 system-ui;
+    overflow-wrap: anywhere
+}
+#coords { min-width: 0; overflow-wrap: anywhere }
+.labPlot .chartRange { margin-bottom: 6px; color: #075f55; font-size: 14px }
+.labPlot .chartRange summary { padding: 6px 0; cursor: pointer }
+.labPlot .graphRange input { min-width: 0; border: 1px solid #c6d9df; background: white; color: #113349 }
+
+@media (max-width: 370px) {
+    .graphRange { grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr) auto }
+    .graphRange button { grid-column: 1 / -1 }
+}
+
+#graphLegend > div {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    border-top: 1px solid #e1ebef;
+    margin: 6px 0;
+    padding-top: 6px
+}
+
+#graphLegend button {
+    font: 600 15px system-ui;
+    color: white;
+    background: var(--curve);
+    border: 2px solid var(--curve);
+    padding: 0;
+    height: 40px
+}
+
+#graphLegend button[aria-pressed=false] { background: white; color: var(--curve) }
+#graphLegend button[aria-pressed=false] + .texLine { opacity: .5 }
+#graphLegend output { color: var(--curve); font: 600 14px monospace }
+#graphLegend .texLine { font-size: 16px }
+
+#graphMarks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    margin: 10px 0;
+    color: #365964;
+    font-size: 13px
+}
+
+#graphPoint {
+    display: block;
+    padding: 9px;
+    background: #e7f5f1;
+    color: #065f53;
+    border-radius: 8px;
+    font-weight: 600
+}
+
+#graphAnalysis details {
+    margin-top: 12px;
+    border: 1px solid #dce8eb;
+    border-radius: 12px;
+    overflow: hidden
+}
+
+#graphAnalysis summary {
+    padding: 12px;
+    background: #f3f8f9;
+    cursor: pointer;
+    font-weight: 600;
+    border-left: 4px solid var(--curve)
+}
+
+#graphAnalysis small { display: block; padding: 12px; line-height: 1.5 }
+#graphAnalysis .texLine { padding: 5px 0; font-size: 18px; overflow-x: auto }
+.studyRow { border-top: 1px solid #dce8eb; padding: 10px 12px }
+.studyRow strong { display: block; color: #126a61; font-size: 14px; margin-bottom: 4px }
+#graphAnalysis .studyRule .texLine { font-size: 14px; color: #466775 }
+.studyRule { margin-top: 4px; background: #f4f8f9; border-radius: 6px; padding: 2px 8px }
+
 #expr:not(.matrix) math-field {
     border: none
 }
@@ -594,13 +701,27 @@ header select {
     margin-right: auto
 }
 
-#answer math-field {
+#answer, .noteFormula {
+    position: relative;
+    contain: paint;
     max-height: 55vh;
-    overflow: auto
+    overflow: auto;
+    overscroll-behavior-x: contain;
+    touch-action: pan-x pan-y pinch-zoom;
+    scrollbar-width: thin;
+    scrollbar-color: #83cabf transparent
 }
 
-#answer {
-    overflow: auto
+#answer math-field, .noteFormula math-field {
+    width: max-content;
+    min-width: 100%;
+    max-width: none;
+    overflow: visible
+}
+
+/* Let WebView scroll the container instead of selecting inside MathLive. */
+body:not(.desktop) :is(#answer, .noteFormula) math-field {
+    pointer-events: none
 }
 
 #tabs {
@@ -679,7 +800,8 @@ header select {
     color: inherit
 }
 #historyPanel::backdrop { background: #102c4177 }
-#historyTitle { flex: 1 }
+#historyTitle { flex: 1 0 auto }
+#closeHistory { flex-shrink: 0 }
 #clearHistory { background: #fce9e7; color: #9b3631; font-size: 13px }
 #closeHistory, #historyList button:last-child { font-size: 20px }
 #historyList { margin-top: 12px; overflow: auto; max-height: 57vh }

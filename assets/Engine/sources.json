@@ -25,6 +25,8 @@
     "operations"
   ],
   "Graph": [
+    "analysis",
+    "compiler",
     "comparison",
     "graph"
   ],

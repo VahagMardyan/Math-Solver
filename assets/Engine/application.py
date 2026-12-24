@@ -15,20 +15,21 @@ from ..Logic.operation import BooleanAlgebra
 from ..Graph.graph import Graph, GraphSampler
 from ..Interpolation.methods import Interpolation
 from ..Matrices.operations import LegacyMatrixOperation, MatrixOperation
+from ..Parser import DEFAULT_PARSER
 from ..Relations.solver import RelationSolver
 from ..Series.expansions import Fourier, Laurent, LocalExpansion, Maclaurin
 from ..Series.sequences import Aggregate, Convergence, PowerSeries
 
 
-def default_operations():
+def default_operations(graphs=None):
     relations = RelationSolver()
     legacy = LegacyMatrixOperation()
     return {
         "calc": Calculate(),
         "boolean": BooleanAlgebra(),
         "baseConverter": BaseConverter(),
-        "expand": ExpressionTransform(s.expand),
-        "factor": ExpressionTransform(s.factor),
+        "expand": ExpressionTransform(s.expand, preserve_form=True),
+        "factor": ExpressionTransform(s.factor, preserve_form=True),
         "primeFactors": PrimeFactors(),
         "completeSquare": CompleteSquare(),
         "partialFractions": PartialFractions(),
@@ -53,7 +54,7 @@ def default_operations():
         "integral": Integral(),
         "limit": Limit(),
         "ode": DifferentialEquation(),
-        "graph": Graph(),
+        "graph": Graph(graphs),
         "matrix": MatrixOperation(),
         "det": legacy,
         "inv": legacy,
@@ -62,9 +63,14 @@ def default_operations():
 
 
 class SolverApplication:
-    def __init__(self, engine: MathEngine):
+    def __init__(self, engine: MathEngine, graphs=None):
         self.engine = engine
-        self.graphs = GraphSampler(engine.parser)
+        self.graphs = graphs or GraphSampler(engine.parser)
+
+    @classmethod
+    def build(cls, parser=DEFAULT_PARSER):
+        graphs = GraphSampler(parser)
+        return cls(MathEngine(default_operations(graphs), parser), graphs)
 
     def solve_input(self, raw):
         fields = json.loads(raw)
@@ -79,6 +85,6 @@ class SolverApplication:
         return json.dumps({spec.name: spec.aliases for spec in self.engine.parser.registry.specs})
 
 
-application = SolverApplication(MathEngine(default_operations()))
+application = SolverApplication.build()
 solve_input = application.solve_input
 sample = application.sample

@@ -13,6 +13,14 @@ For `arcsec(2)` in degree mode, the result is 60. The same parser also handles t
 
 The former top-level Python entry points `assets.mathcore`, `assets.math_engine` and `assets.math_parser` are compatibility imports for local scripts. New code imports the component packages directly. Start the web app with `Windows.cmd` or `python start.py` so ES modules and JSON use the local HTTP server.
 
+[FinalExpression](assets/Engine/results.py) reduces completed expressions before LaTeX and clipboard formatting. It visits matrix entries, equation sides, tuples, interval endpoints, set definitions and piecewise values separately. It traverses the arguments of infinite solution sets without enumerating their members. A bottom-up pass factors small rational sums inside products, powers and function calls when the result uses fewer operations. Intermediate calculus steps share this pass. Pending calculations are retained while independent terms are reduced. Large expressions use a cheaper common-factor pass. For a specified representation, simplify the input or each coefficient and use `result(..., preserve_form=True)` to retain the requested form.
+
+[GraphExpressions](assets/Graph/graph.py) reads one to seven semicolon-separated expressions. Each curve keeps the original expression and parser restrictions for sampling alongside its simplified label. The worker evaluates each on a shared grid, keeping gaps independent. The sampling endpoint returns a flat array for one function or one row per curve for multiple functions. [GraphForm](assets/Graph/form.js) sends optional `xMin` and `xMax` expressions. The worker validates them with the same parser and angle unit. Applying a range can reuse the active curves and random draws. [GraphView](assets/Graph/graph.js) owns zoom, pan, reset and inspection. Numeric lab charts use [ChartRange](assets/Graph/chart-range.js) to adjust their viewport.
+
+[FunctionStudy](assets/Graph/analysis.py) computes properties independently of the viewport and caches the analysis per curve. The sign chart partitions the real domain at zeros, checks signs on continuous intervals and joins like-signed derivative intervals across isolated stationary points. It requires opposite signs on either side of an interior point for strict extrema or inflections. Periodic curves use one cycle, including comparisons across its boundary. Missing properties indicate unresolved symbolic work. [AnalysisView](assets/Graph/analysis.js) projects the marker coordinates onto visible curves. It shares [studyRules](assets/Graph/rules.js) with the bilingual function guide.
+
+[GraphBounds](assets/Graph/bounds.js) is shared by the main graph and lab charts. The worker sends `null` for automatic scaling and a pair for an explicit range. A null endpoint in a pair represents infinity on that side, so `[0, null]` denotes the nonnegative half-line. Only finite viewport coordinates reach the canvas and sampler. History retains the original expressions for both bounds.
+
 ## Component ownership
 
 | Directory under assets | Responsibility |
@@ -39,7 +47,7 @@ The JavaScript statistics lab computes locally. Each view owns its controls and 
 
 ## Series and interpolation
 
-[LocalExpansion](assets/Series/expansions.py) checks both sides of the center and retains integer powers up to the requested degree. Maclaurin fixes the center at zero. Laurent also allows negative powers. Fourier uses the full interval length as the period and projects onto sine and cosine harmonics. [SequenceOperation](assets/Series/sequences.py) shares index binding and validation between sums, products and convergence tests. A per-request evaluator preserves symbolic index-dependent factorials.
+[LocalExpansion](assets/Series/expansions.py) checks both sides of the center and retains integer powers up to the requested degree. Maclaurin fixes the center at zero. Laurent also allows negative powers. Fourier uses the full interval length as the period and projects onto sine and cosine harmonics. [SequenceOperation](assets/Series/sequences.py) shares index binding and validation between sums, products and convergence tests. Each sequence binds an integer index locally and delegates all function calls to the shared parser.
 
 [Interpolation](assets/Interpolation/methods.py) sorts and validates a node table once. It delegates each fit to a method registered by name. The natural cubic spline solves a tridiagonal system for knot curvatures. Piecewise methods extend the outer segment for explicit extrapolation. To add a method, register a new strategy, extend the list in [forms.js](assets/Interpolation/forms.js), and add its label, formulas and tests.
 
@@ -66,6 +74,12 @@ Both modes use literal text input on Windows and Android. Each mode registers it
 ## Add a parser function
 
 Start in [catalog.py](assets/Parser/catalog.py). Add a [FunctionSpec](assets/Parser/registry.py) to the appropriate group. Specify aliases, allowed argument counts, angle conversion and optional real-domain constraints. A function's aliases resolve to the same specification. Duplicate names fail during registry construction.
+
+The evaluator uses the registered callable directly for numeric arguments. With free symbols, it first tries the same callable on SymPy expressions. This automatically preserves exact formulas such as a square or a mean. When the callable raises `TypeError`, `ValueError` or `NotImplementedError` on symbolic inputs, the evaluator keeps a named SymPy call. Its implementation runs when all arguments become numeric, including during substitution or graph sampling. An unknown name cannot create a deferred call.
+
+Use the optional `symbolic` argument to supply an exact symbolic rule or to enforce domain checks on partially known inputs. This rule can return `None` to defer evaluation. Its exceptions propagate to the caller. [Counting and summary functions](assets/Statistics/functions.py) use this path. [The registry tests](tests/test_symbolic_functions.py) exercise every spelling and a numeric-only extension across operations.
+
+`random` draws a fresh coefficient for each call during parsing, including when the interval has symbolic bounds. `SolverApplication.build(parser)` injects the same [GraphSampler](assets/Graph/graph.py) into the graph operation and the worker's sampling endpoint. The sampler uses the parsed expression for the active plot so viewport changes preserve the draw. Its compilation cache is keyed by the resulting SymPy expression.
 
 For a new built-in function, add its canonical name, runnable example and LaTeX lines in [functions.json](assets/Guide/functions.json) and its `fn.<name>` label to both language files. [Reference tests](tests/test_substitution.py) check every example and alias against the actual registry.
 

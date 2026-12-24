@@ -4,27 +4,9 @@ from abc import abstractmethod
 import sympy as s
 
 from ..Engine.engine import Operation
-from ..Engine.results import result
+from ..Engine.results import FinalExpression, result
 from ..Graph.comparison import real_value
 from .criteria import ConvergenceTests
-
-
-class SequenceEvaluator:
-    """Keep index-dependent factorials symbolic until the index is bound."""
-
-    def __init__(self, parser, index):
-        self.parser, self.index = parser, index
-
-    def evaluate(self, name, args, unit, guards):
-        if any(arg.has(self.index) for arg in args):
-            spec = self.parser.registry.resolve(name)
-            key = spec.name
-            spec.validate(len(args))
-            if key == "factorial" or key == "multifact" and args[1] == 1:
-                return s.factorial(args[0])
-            if key == "comb":
-                return s.binomial(*args)
-        return self.parser.evaluator.evaluate(name, args, unit, guards)
 
 
 class Sequence:
@@ -38,8 +20,7 @@ class Sequence:
         self.guards = []
         self.term = request.parser.parse_normalized(
             request.text if source is None else request.parser.plain(source),
-            unit=request.unit, bindings=bindings,
-            evaluator=SequenceEvaluator(request.parser, self.index), guards=self.guards)
+            unit=request.unit, bindings=bindings, guards=self.guards)
         self.lower = request.parse(request.fields.get("lower", "1"))
 
     def undefined(self, upper):
@@ -138,7 +119,7 @@ class PowerSeries(SequenceOperation):
             growth = s.S.Zero if a == 0 else s.limit(s.Abs(a)**(1/n), n, s.oo)
             if growth.is_nonnegative is not True and growth != s.oo:
                 return {"message": "seriesUnknown", "notes": notes}
-            radius = s.oo if growth == 0 else s.simplify(1/growth)
+            radius = s.oo if growth == 0 else FinalExpression.simplify(1/growth)
         except (ValueError, TypeError, NotImplementedError, s.PoleError):
             return {"message": "seriesUnknown", "notes": notes}
         if radius == s.oo:
@@ -152,5 +133,6 @@ class PowerSeries(SequenceOperation):
             interval = s.Interval(center-radius, center+radius,
                                   left_open=ends[0] == "seriesDiverges",
                                   right_open=ends[1] == "seriesDiverges")
+        interval = FinalExpression.simplify(interval)
         return {"result": rf"R={s.latex(radius)},\quad x\in {s.latex(interval)}",
                 "plain": f"R = {radius}, x in {interval}", "notes": notes}

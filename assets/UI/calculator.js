@@ -33,7 +33,7 @@ export class Calculator {
     this.matrices = new MatrixEditor(this.editor, t)
     const clipboard = new Clipboard(t)
     this.results = new ResultView(this.editor, clipboard, t, new CalculationFormulas(reference, clipboard, t))
-    this.graph = new GraphView($('plot'), data => client.sample({...data, unit: this.unit}))
+    this.graph = new GraphView($('plot'), data => client.sample({...data, unit: this.unit}), t)
     this.lab = new StatisticsLab({
       root: $('lab'), editor: this.editor, locale, clipboard, probability, regression,
       navigate: mode => this.navigate(mode)
@@ -153,6 +153,7 @@ export class Calculator {
     const config = $('config'), expr = $('expr'), extra = $('extra')
     for (const box of [config, expr, extra]) box.replaceChildren()
     const mode = this.modes.get(this.mode)
+    $('graphHint').hidden = this.mode !== 'graph'
     document.body.classList.toggle('plainMode', !!mode.plain)
     expr.hidden = !!mode.noExpression
     $('saveLab').hidden = !mode.lab
@@ -169,32 +170,44 @@ export class Calculator {
       const field = this.editor.field = this.editor.math(expr, saved?.text ?? (example ? sample : ''), false, input)
       if (this.desktop) { field.focus(); field.select() }
     }
-    this.readOptions = mode.form?.mount({controls: this.controls, config, expr, extra, example, option, saved})
+    const applyRange = () => {
+      if (this.client.state === 'ready') this.calculate(true)
+    }
+    this.readOptions = mode.form?.mount({controls: this.controls, config, expr, extra, example, option, saved, applyRange})
   }
 
   formValues() {
     return {text: $('expr').firstChild?.value || '', ...this.readOptions?.()}
   }
 
-  calculate() {
+  calculate(applyRange = false) {
     if (this.client.state === 'loading' || this.lab.view) return
     if (this.client.state !== 'ready') return this.client.start()
     if (!this.desktop) $('panel').querySelector('input:focus')?.blur()
-    this.results.clear()
+    const keepCurves = applyRange && this.mode === 'graph' && this.results.last?.graph
+    if (!keepCurves) this.results.clear()
+    if (this.mode === 'graph') $('graphRangeError').hidden = true
     const unit = this.unit
     this.request = this.modes.get(this.mode).matrix
       ? {mode: 'matrix', text: '', unit, ...this.matrices.state}
       : {mode: this.mode, unit, ...this.formValues()}
-    this.client.solve(this.request)
+    this.client.solve(keepCurves ? {...this.request, keepCurves: true} : this.request)
   }
 
   render(data, refresh = false) {
+    if (data.error === 'graphRangeError') {
+      $('graphRangeError').hidden = false
+      return
+    }
     this.results.render(data, this.request, this.modes.get(this.request.mode).view)
     if (this.request.mode === 'matrix') this.matrices.result(data)
-    if (refresh) return
+    if (refresh) {
+      if (data.graph) this.graph.translate(data)
+      return
+    }
     if (!data.error) this.history.add(this.request, data.plain || data.result, data.message)
-    if (data.graph) this.graph.start(this.request.text, data.axes)
-    $(data.graph ? 'chart' : 'result').scrollIntoView({block: 'nearest'})
+    if (data.graph) this.graph.start(this.request.text, data)
+    $(data.graph ? 'plot' : 'result').scrollIntoView({block: 'nearest'})
   }
 
   status() {

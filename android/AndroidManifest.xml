@@ -1,5 +1,5 @@
 <manifest
-    xmlns:android="http://schemas.android.com/apk/res/android" package="org.mathsolver.calculator" android:versionCode="12" android:versionName="2.0.0">
+    xmlns:android="http://schemas.android.com/apk/res/android" package="org.mathsolver.calculator" android:versionCode="13" android:versionName="2.1.0">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34"/>
     <application android:icon="@drawable/icon" android:label="Math" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:allowBackup="false">
         <activity android:name=".Main" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden" android:windowSoftInputMode="adjustResize">

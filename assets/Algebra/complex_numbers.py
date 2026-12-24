@@ -1,7 +1,7 @@
 import sympy as s
 
 from ..Engine.engine import Operation, Request
-from ..Engine.results import clipboard_text
+from ..Engine.results import FinalExpression, clipboard_text
 
 
 class ComplexNumber(Operation):
@@ -14,7 +14,8 @@ class ComplexNumber(Operation):
         value = request.expression()
         if value.has(s.nan, s.zoo, s.oo, -s.oo):
             return {"error": "undefinedZ"}
-        z = s.simplify(s.expand_complex(value))
+        real, imag = s.expand_complex(value).as_real_imag()
+        z = FinalExpression.simplify(real) + s.I * FinalExpression.simplify(imag)
         op = request.fields.get("operation", "rect")
         if op in ("phase", "polar", "recip") and z.is_zero:
             return {"error": "undefinedZ"}
@@ -34,6 +35,8 @@ class ComplexNumber(Operation):
         else:
             answer = self.TRANSFORMS[op](z)
 
+        if op != "rect":
+            answer = FinalExpression.simplify(answer)
         if not answer.free_symbols and op != "polar" and answer.has(s.Pow, s.pi, s.exp):
             approx = (answer.evalf(10) if isinstance(answer, s.Expr)
                       else s.FiniteSet(*(v.evalf(10) for v in answer)))

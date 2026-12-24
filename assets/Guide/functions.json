@@ -201,6 +201,20 @@
       "\\lfloor x\\rfloor=\\max\\{n\\in\\mathbb Z:n\\le x\\}"
     ]
   },
+  "round": {
+    "example": "round(-2.5)",
+    "lines": [
+      "\\operatorname{round}(x)=\\operatorname{sign}(x)\\left\\lfloor |x|+\\frac{1}{2}\\right\\rfloor",
+      "\\operatorname{round}(2.5)=3,\\quad\\operatorname{round}(-2.5)=-3"
+    ]
+  },
+  "random": {
+    "example": "random(1,6)",
+    "lines": [
+      "U=\\operatorname{random}()\\sim\\mathcal{U}([0,1])",
+      "\\operatorname{random}(a,b)=a+(b-a)U,\\quad a\\le b"
+    ]
+  },
   "frac": {
     "example": "frac(5/2)",
     "lines": [
@@ -437,7 +451,9 @@
   "factorial": {
     "example": "factorial(6)",
     "lines": [
-      "n!=\\prod_{k=1}^n k,\\quad 0!=1"
+      "n!=\\prod_{k=1}^n k,\\quad 0!=1",
+      "n!=\\Gamma(n+1),\\quad n=0,1,2,\\ldots",
+      "\\frac{n!}{(n-2)!}=n(n-1),\\quad n\\ge 2"
     ]
   },
   "subfact": {

@@ -2,7 +2,7 @@ import math
 
 import sympy as s
 
-from ..Engine.results import clipboard_text
+from ..Engine.results import FinalExpression, clipboard_text
 
 
 class NumericSolver:
@@ -91,7 +91,7 @@ class EquationSolver:
             expressions = [f.xreplace(replacements) for f in expressions]
         if method != "numeric":
             try:
-                answer = self.exact(expressions, variables, complex_mode, notes)
+                answer = FinalExpression.simplify(self.exact(expressions, variables, complex_mode, notes))
                 if answer.has(s.ConditionSet, s.nan, s.zoo):
                     raise ValueError("Unresolved equations")
                 if isinstance(answer, s.FiniteSet) and answer.free_symbols.intersection(variables):

@@ -11,6 +11,8 @@ export class ModeSearch {
     for (const key of modes.keys()) {
       const option = node('option', this.select)
       option.value = option.dataset.i = key
+      option.dataset.search = [key, ...(modes.get(key).search || [])]
+        .map(term => normalize(this.locale.searchTerms(term))).join(' ')
     }
     this.select.onchange = change
     this.input.oninput = this.input.onfocus = () => this.render()
@@ -26,7 +28,7 @@ export class ModeSearch {
     const query = normalize(input.value)
     const matches = []
     for (const option of select.options) {
-      option.hidden = !!query && !normalize(locale.searchTerms(option.value)).includes(query)
+      option.hidden = !!query && !option.dataset.search.includes(query)
       if (!option.hidden) matches.push(option)
     }
     // Keep the current operation and its work intact until the user picks a result.

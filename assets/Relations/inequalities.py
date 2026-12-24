@@ -2,6 +2,8 @@ import re
 
 import sympy as s
 
+from ..Engine.results import FinalExpression
+
 
 class LinearRegion:
     """Eliminate the last coordinate first, retaining back-substitution bounds."""
@@ -30,9 +32,9 @@ class LinearRegion:
                 if span == s.S.EmptySet:
                     return s.latex(span)
                 if span != s.S.Reals:
-                    bounds.append(s.latex(variable) + r"\in " + s.latex(span))
+                    bounds.append(s.latex(variable) + r"\in " + s.latex(FinalExpression.simplify(span)))
             else:
-                bounds.append(s.latex(s.And(*intervals)))
+                bounds.append(s.latex(FinalExpression.simplify(s.And(*intervals))))
         for f, strict in rows:
             if not bool(f < 0 if strict else f <= 0):
                 return s.latex(s.S.EmptySet)
@@ -134,12 +136,13 @@ class InequalitySolver:
             for v, span in part.items():
                 spans[v] = spans[v].intersect(span)
                 if len(groups) > 1 and (span != s.S.Reals or len(variables) == 1):
-                    notes.append(["conditionSpan", s.latex(v) + r"\in " + s.latex(span), str(i)])
+                    notes.append(["conditionSpan", s.latex(v) + r"\in " + s.latex(FinalExpression.simplify(span)), str(i)])
         if any(span == s.S.EmptySet for span in spans.values()):
             notes.append(["noOverlap"])
             return dict(result=s.latex(s.S.EmptySet), plain="∅", notes=notes)
         if not variables:
             return {"message": "identityEq"}
+        spans = {v: FinalExpression.simplify(span) for v, span in spans.items()}
         result = r"\quad ".join(s.latex(v) + r"\in " + s.latex(spans[v]) for v in variables)
         if len(groups) > 1:
             notes.append(["intersect"])

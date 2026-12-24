@@ -5,6 +5,8 @@ from dataclasses import dataclass
 import sympy as s
 from sympy.calculus.util import continuous_domain
 
+from ..Engine.results import FinalExpression
+
 
 @dataclass(frozen=True)
 class Verdict:
@@ -27,7 +29,7 @@ def limit_of(expr, n):
     value = s.limit_seq(expr, n)
     if value is None or value.is_extended_real is not True or value.has(s.AccumBounds, s.Limit):
         raise ValueError("No definite real limit")
-    return value
+    return FinalExpression.simplify(value)
 
 
 class Criterion(ABC):
@@ -98,7 +100,7 @@ class Integral(Criterion):
         value = integral.doit()
         if value.has(s.Integral) or value.is_finite is None:
             return Verdict(reason="test.unknown")
-        return answer(value.is_finite, s.latex(integral) + "=" + s.latex(value))
+        return answer(value.is_finite, s.latex(integral) + "=" + s.latex(FinalExpression.simplify(value)))
 
 
 class Alternating(Criterion):

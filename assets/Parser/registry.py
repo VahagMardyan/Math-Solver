@@ -24,10 +24,14 @@ class FunctionSpec:
     max_args: Optional[int] = 1
     angle: Angle = Angle.NONE
     domain: Optional[Callable] = None
+    # Optional exact rule. Returning None leaves a call pending until substitution.
+    symbolic: Optional[Callable] = None
 
     def __post_init__(self):
         if not callable(self.function):
             raise TypeError("A function implementation is required")
+        if self.symbolic is not None and not callable(self.symbolic):
+            raise TypeError("The symbolic implementation must be callable")
         if self.min_args < 0 or (self.max_args is not None and self.max_args < self.min_args):
             raise ValueError(f"Invalid arity for {self.name}")
         if self.angle is Angle.INPUT and (self.min_args, self.max_args) != (1, 1):
@@ -72,9 +76,52 @@ class FunctionRegistry:
         return FunctionRegistry((*self.specs, *specs))
 
 
+class DeferredCall(s.Function):
+    """A registered numeric function whose arguments are not all known yet."""
+
+    @classmethod
+    def bind(cls, spec):
+        # Bind only a trusted registry entry, never a name taken from input.
+        def sample(*values):
+            args = [s.Integer(v) if isinstance(v, float) and v.is_integer()
+                    else s.sympify(v, strict=True) for v in values]
+            return spec.function(*args)
+
+        return type(spec.name, (cls,), {
+            "_spec": spec, "_imp_": staticmethod(sample), "__module__": __name__
+        })
+
+    @classmethod
+    def eval(cls, *args):
+        if all(arg.is_number for arg in args):
+            return s.sympify(cls._spec.function(*args), strict=True)
+        if cls._spec.symbolic is not None:
+            # Partial substitution can unlock a rule, e.g. multifact(n, k) at k=1.
+            return cls._spec.symbolic(*args)
+
+
 class FunctionEvaluator:
     def __init__(self, registry: FunctionRegistry):
         self.registry = registry
+        self._deferred = {}
+
+    def _call(self, spec, args):
+        if not any(arg.free_symbols for arg in args):
+            return s.sympify(spec.function(*args), strict=True)
+        if spec.symbolic is not None:
+            # An explicit rule owns its domain checks. Its errors must propagate.
+            value = spec.symbolic(*args)
+        else:
+            # Most SymPy functions and arithmetic extensions already accept symbols.
+            try:
+                value = spec.function(*args)
+            except (TypeError, ValueError, NotImplementedError):
+                value = None
+        if value is not None and value is not NotImplemented:
+            return s.sympify(value, strict=True)
+        if spec.name not in self._deferred:
+            self._deferred[spec.name] = DeferredCall.bind(spec)
+        return self._deferred[spec.name](*args, evaluate=False)
 
     def evaluate(self, name, args, unit, guards):
         spec = self.registry.resolve(name)
@@ -83,7 +130,7 @@ class FunctionEvaluator:
             guards.extend(spec.domain(*args))
         if unit == "deg" and spec.angle is Angle.INPUT:
             args = (args[0] * s.pi / 180,)
-        value = spec.function(*args)
+        value = self._call(spec, args)
         if unit == "deg" and spec.angle is Angle.OUTPUT:
             return value * 180 / s.pi
         return value

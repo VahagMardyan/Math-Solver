@@ -10,9 +10,9 @@ Math is an offline calculator and equation solver for Android and Windows. It ha
 
 ### Android
 
-Download [Math 2.0.0](Releases/apk/Math-2.0.0.apk) and tap **Install**. Earlier versions are in the [APK list](Releases/apk/README.md). Math requires Android 8.0 or later and a current Android System WebView. The APK includes the calculation engine and runs without internet access.
+Download [Math 2.1.0](Releases/apk/Math-2.1.0.apk) and tap **Install** or **Update** if 2.0.0 is already installed. Earlier versions are in the [APK list](Releases/apk/README.md). Math requires Android 8.0 or later and a current Android System WebView. The APK includes the calculation engine and runs without internet access.
 
-**Moving from 1.1.0 or earlier?** Version 2.0.0 uses a new Android application ID, `org.mathsolver.calculator`. It installs alongside the older app and has separate settings and history. Keep the older app installed until you have copied any data you want to keep.
+**Moving from 1.1.0 or earlier?** Starting with version 2.0.0, Math uses the Android application ID `org.mathsolver.calculator`. It installs alongside the older app and has separate settings and history. Keep the older app installed until you have copied any data you want to keep.
 
 ### Windows
 
@@ -40,7 +40,12 @@ Search by part of an operation name in English or Armenian. Try `շարք` or `s
 | Calculate | `comb(n,k); n=5, k=3` | 10 |
 | Calculate | `avg(x,y,z); x=1; y=4; z=7` | 4 |
 | Calculate | `count(2,2,5)` | 3 |
+| Calculate | `random()` | A real number in $[0,1]$ |
+| Calculate | `random(a,b); a=-2, b=5` | A real number in $[-2,5]$ |
+| Calculate | `round(-2.5)` | $-3$ |
 | Calculate | `mod(max(2,7),min(3,4))` | 1 |
+| Derivative | `(1+x**2)exp(-x**2)` | $-2x^3e^{-x^2}$ |
+| Interactive graph | `sin(x); cos(x); x/2` | Three curves on the same axes |
 | Factor | `x^3-1` | $(x-1)(x^2+x+1)$ |
 | Equations & inequalities | `x+y=7;x-y=1` | $x=4,\ y=3$ |
 | Equation / inequality | `x^2+5<=9;x<=1` | $x\in[-2,1]$ |
@@ -48,7 +53,15 @@ Search by part of an operation name in English or Armenian. Try `շարք` or `s
 | Complex numbers → Modulus | `3+4i` | $5$ |
 | Calculate | `comb(8,3)` | $56$ |
 
-In **Calculate**, put a semicolon after the expression. Separate assignments with commas or semicolons. For example, `comb(n,k); n=max(4,5); k=3` gives 10. Assignments apply simultaneously for one calculation. Unassigned variables stay symbolic. `avg` and `mean` are equivalent. `count` includes repeated numeric values.
+In **Calculate**, put a semicolon after the expression. Separate assignments with commas or semicolons. For example, `comb(n,k); n=max(4,5); k=3` gives 10. Assignments apply simultaneously for one calculation. Unassigned variables stay symbolic. `avg` and `mean` are equivalent. `count` includes repeated values and symbols.
+
+**Symbolic functions.** All registered math functions accept expressions with variables. For example, `x!/(2(x-2)!)` simplifies to `x*(x-1)/2` in **Calculate** and tends to positive infinity in **Limit** with `x → oo`. The derivative of `avg(x,4)` is `1/2`. Calls such as `multifact(n,k)` can stay symbolic until values are supplied. Some results remain unevaluated when no closed form is available.
+
+`random(a,b)` draws uniformly from the closed interval $[a,b]$ with finite real bounds $a\le b$. Equal bounds return that value. Each call draws independently, so use `x+x; x=random()` to reuse a single draw. A plot keeps its draws while you pan or zoom. Calculate again for a fresh draw. `round(x)` returns the nearest integer, with ties away from zero. For example, `round(2.5)` gives 3 and `round(-2.5)` gives −3.
+
+Math simplifies symbolic results before displaying and copying them. It combines like terms inside formulas, matrix entries, solution sets and series coefficients. For example, the second derivative of `x^4/(1+x)^3` is `12*x^2/(x+1)^5`. Requested forms such as partial fractions, expanded polynomials, factorizations and series retain their structure. Large expressions use a lighter pass and an unresolved calculation can remain symbolic. On a phone, swipe a long answer or intermediate formula horizontally to see the rest. Tap outside the history panel to close it.
+
+Direct numeric counting arguments must be integers from 0 to 1000. Plots use the Gamma continuation of factorial between integer points. Individual tools retain their input requirements, including numeric interpolation nodes, integral series bounds and integer conversion inputs.
 
 In equation modes, semicolons separate equations or conditions. Use `*` for explicit multiplication. **RAD** and **DEG** control the angle unit for trigonometric functions, graphs and calculus.
 
@@ -101,7 +114,10 @@ Use **Decimal → IEEE 754** to inspect the binary32 and binary64 encodings of `
 
 - **Algebra and calculus.** Factor and expand expressions, solve equations and systems symbolically or numerically, and work with limits, higher derivatives, repeated integrals and ordinary differential equations.
 - **Matrices.** Edit two matrices of up to 12 × 12 entries each. Solve $AX=B$, perform row operations, find eigenvalues and eigenvectors, or compute LU, QR, Cholesky and singular value decompositions. Reuse a result as the next input.
-- **Graphs.** Plot a function of `x`, drag to pan, pinch or scroll to zoom, and tap the curve to inspect a value.
+- **Graphs.** Drag to pan, pinch or scroll to zoom, and tap to inspect values. Separate up to seven functions of `x` with semicolons. Try `y=x^2; sin(x); max(x,0)`. Tap a colored number to hide or restore its curve. The legend shows all visible values at the selected x.
+- **Infinite bounds.** Enter `-inf` on the left or `inf` on the right, or use both. The symbols `−∞` and `+∞` and the spellings `-oo` and `oo` also work. The selected interval is displayed separately from the finite window on screen. Pan toward an infinite end to explore further.
+- **Set the x range.** Enter the left and right bounds in the two boxes under the function. Try `-pi` and `pi`, or `-2` and `1/2`. Press **Apply** or Enter in either box. The range applies to all curves. Home restores the entered range after zooming or panning. Clear both boxes and apply to restore automatic scaling. History keeps the entered bounds. The smaller statistics and comparison plots accept decimal bounds under **Set x range**. Comparison plots show only the available samples.
+- **Function analysis.** Try `x^3-3*x` in **Interactive graph**. Below the plot, open a curve's analysis to see its real domain, range, parity, period, signs, derivatives, monotonicity, local extrema, curvature and inflections. The analysis covers the full domain regardless of zoom. A circle marks a zero, triangles mark interior maxima and minima, and diamonds mark inflection points. Tap a marker to see the coordinates. Periodic results repeat with integer `k`. The guide and analysis show the same formulas. Properties that could not be determined exactly are labeled as such.
 - **Probability and statistics.** Count arrangements and combinations, calculate conditional probabilities, and analyze observations, frequency tables, probability masses or paired data. Explore 14 distributions and send a random sample directly to **Statistics**.
 - **Regression.** Fit polynomials of degrees 1–6, logarithmic, exponential and power models. Compare fit scores, inspect residuals and predict a value at a new `x`.
 
@@ -126,6 +142,20 @@ Both platforms use the same [web interface](assets/index.html). On Android, [Mai
 See the [architecture and extension guide](ARCHITECTURE.md) for the parser, operation registry, UI modules and offline language files.
 
 ## Build the APK
+
+### Windows PowerShell
+
+1. In Android Studio's [SDK Manager](https://developer.android.com/tools/releases/build-tools), install Android SDK Platform 35 and Android SDK Build-Tools 35.0.0. Enable **Show Package Details** to select a specific version. Use JDK 21 with `javac`.
+2. Extract your signing backup outside this repository. Use the keystore that signed your installed app. Keep its password out of the command line.
+3. Open PowerShell in the project root and replace the example path with the extracted keystore file. [build.ps1](build.ps1) uses `ANDROID_HOME` or `ANDROID_SDK_ROOT`, then the default SDK under `%LOCALAPPDATA%\Android\Sdk`. It uses `JAVA_HOME` or Android Studio's default `jbr` directory.
+
+```powershell
+.\build.ps1 -Keystore "C:\Keys\Math\math.jks"
+```
+
+For custom tool locations, add `-SdkRoot "C:\Android\Sdk" -JavaHome "C:\Java\jdk-21"`. Set `-BuildToolsVersion` if your installed version differs. Enter the password when [apksigner](https://developer.android.com/tools/apksigner) prompts. After verification, the script writes or replaces `Math.apk` in the project root. It leaves the APKs in `Releases` and the version in [AndroidManifest.xml](android/AndroidManifest.xml) unchanged.
+
+### Linux and WSL
 
 The [build script](build.sh) uses Bash on Linux, Java 21, `zip`, Android SDK Platform 35 and Build Tools 35. Place Eclipse ECJ 3.39.0 at `../ecj.jar` relative to the project root. Set `ANDROID_SDK_ROOT` to your SDK directory and adjust the paths below for your installation.
 

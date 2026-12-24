@@ -18,7 +18,7 @@ class ImplicitDerivative(Operation):
         denominator = s.diff(expr, y)
         if denominator == 0:
             return {"error": "implicitRequired"}
-        answer = s.simplify(-s.diff(expr, x) / denominator)
+        answer = -s.diff(expr, x) / denominator
         notes = [["slopeFormula", r"\frac{d%s}{d%s}=-\frac{F_{%s}}{F_{%s}}" %
                   (s.latex(y), s.latex(x), s.latex(x), s.latex(y))]]
         if denominator.is_zero is not False:
