@@ -4,7 +4,7 @@
 
 Math is an offline calculator and equation solver for Android and Windows. It handles symbolic algebra, calculus, matrices, interactive graphs and statistical analysis. You can switch between English and Armenian at any time.
 
-[Android downloads and release history](Releases/apk/README.md) · [Run on Windows](#windows) · [Build the APK](#build-the-apk) · [Roadmap (Հայերեն)](ROADMAP.md)
+[Android downloads and release history](Releases/apk/README.md) · [Run on Windows](#windows) · [Build the APK](#build-the-apk).
 
 ## Getting started
 
