@@ -10,6 +10,7 @@ from ..Algebra.polynomials import CompleteSquare, PartialFractions, PolynomialDi
 from ..Algebra.transforms import ExpressionTransform
 from ..Calculus.operations import Derivative, DifferentialEquation, Integral, Limit
 from ..Calculus.differential import DifferentialSystem, ImplicitDerivative, InitialValueProblem
+from ..Conversion.quantities import ConvertQuantity
 from ..Conversion.operation import BaseConverter
 from ..Logic.operation import BooleanAlgebra
 from ..Graph.graph import Graph, GraphSampler
@@ -26,6 +27,9 @@ def default_operations(graphs=None):
     legacy = LegacyMatrixOperation()
     return {
         "calc": Calculate(),
+        "constants": Calculate(),
+        "currency": ConvertQuantity(),
+        "unitConversion": ConvertQuantity(),
         "boolean": BooleanAlgebra(),
         "baseConverter": BaseConverter(),
         "expand": ExpressionTransform(s.expand, preserve_form=True),

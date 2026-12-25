@@ -153,6 +153,7 @@ export class Calculator {
     const config = $('config'), expr = $('expr'), extra = $('extra')
     for (const box of [config, expr, extra]) box.replaceChildren()
     const mode = this.modes.get(this.mode)
+    this.keyboard.setPanel(null)
     $('graphHint').hidden = this.mode !== 'graph'
     document.body.classList.toggle('plainMode', !!mode.plain)
     expr.hidden = !!mode.noExpression
@@ -173,7 +174,7 @@ export class Calculator {
     const applyRange = () => {
       if (this.client.state === 'ready') this.calculate(true)
     }
-    this.readOptions = mode.form?.mount({controls: this.controls, config, expr, extra, example, option, saved, applyRange})
+    this.readOptions = mode.form?.mount({keyboard: this.keyboard, controls: this.controls, config, expr, extra, example, option, saved, applyRange})
   }
 
   formValues() {

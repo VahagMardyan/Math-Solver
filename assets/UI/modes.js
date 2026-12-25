@@ -1,3 +1,5 @@
+import { CurrencyForm } from '../Conversion/currency.js'
+import { ConstantForm, UnitForm } from '../Conversion/quantities.js'
 import { ComplexForm } from '../Algebra/complex-form.js'
 import { EquationForm } from '../Relations/form.js'
 import { LimitForm, DerivativeForm, IntegralForm, ImplicitForm, InitialConditionsForm } from '../Calculus/forms.js'
@@ -32,6 +34,9 @@ export function defaultModes() {
   const equations = new EquationForm()
   return new ModeRegistry({
     calc: {sample: '\\frac{\\sqrt{18}}{3}+2^2', textSample: 'sqrt(18)/3+2^2'},
+    unitConversion: {sample: '1', form: new UnitForm()},
+    currency: {sample: '100', form: new CurrencyForm()},
+    constants: {sample: '2\\pi', textSample: '2*pi', form: new ConstantForm()},
     boolean: {sample: '!((a and b) or (c and d))', plain: true, form: new BooleanForm(), view: new BooleanResult()},
     baseConverter: {sample: '23', plain: true, form: new ConversionForm(), view: new ConversionResult(),
       exampleOption: 'conversionFormat'},

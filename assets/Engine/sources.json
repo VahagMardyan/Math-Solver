@@ -36,7 +36,7 @@
     "sequences"
   ],
   "Logic": ["truth_table", "karnaugh", "operation"],
-  "Conversion": ["base_converter", "ieee754", "words", "operation"],
+  "Conversion": ["base_converter", "ieee754", "words", "operation", "quantities"],
   "Interpolation": [
     "methods"
   ],

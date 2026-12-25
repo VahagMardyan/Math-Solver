@@ -6,11 +6,17 @@ Math is an offline calculator and equation solver for Android and Windows. It ha
 
 [Android downloads and release history](Releases/apk/README.md) · [Run on Windows](#windows) · [Build the APK](#build-the-apk) · [Roadmap (Հայերեն)](ROADMAP.md)
 
+## Units, constants and currencies
+
+Choose **Unit conversion** and a category. The second keyboard tab highlights the side you are editing and alternates between the source and target after each selection. Use ⇄ to reverse them. **Constants** inserts mathematical expressions and numerical SI values into the calculator.
+
+**Currency conversion** fetches [the Central Bank of Armenia’s latest published rates](https://api.cba.am/exchangerates.asmx?op=ExchangeRatesLatest) on opening the mode if at least an hour has passed since the last request. Manual refresh is available one minute after any request, including a failed one. The app converts through AMD locally, accounting for the number of units in each quote. Only the rate request goes online. The displayed date is the publication date. If the request fails, the app labels the last saved rates. Restoring a calculation uses the same refresh limits. On Windows use the local server in `start.py`, which provides the CBA endpoint.
+
 ## Getting started
 
 ### Android
 
-Download [Math 2.1.0](Releases/apk/Math-2.1.0.apk) and tap **Install** or **Update** if 2.0.0 is already installed. Earlier versions are in the [APK list](Releases/apk/README.md). Math requires Android 8.0 or later and a current Android System WebView. The APK includes the calculation engine and runs without internet access.
+Download [Math 2.3.0](Releases/apk/Math-2.3.0.apk) and tap **Install** or **Update** if 2.0.0 or 2.1.0 is already installed. Earlier versions are in the [APK list](Releases/apk/README.md). Math requires Android 8.0 or later and a current Android System WebView. The APK includes the offline calculation engine. Only fetching new currency rates requires internet access.
 
 **Moving from 1.1.0 or earlier?** Starting with version 2.0.0, Math uses the Android application ID `org.mathsolver.calculator`. It installs alongside the older app and has separate settings and history. Keep the older app installed until you have copied any data you want to keep.
 

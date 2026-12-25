@@ -1,6 +1,8 @@
 import errno
 import http.server
 import webbrowser
+from urllib.request import Request, urlopen
+from http.client import HTTPException
 from functools import partial
 from pathlib import Path
 
@@ -9,10 +11,34 @@ HOST = '127.0.0.1'
 PORT = 49327
 
 
+def latest_rates():
+    body = (b'<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/">'
+            b'<s:Body><ExchangeRatesLatest xmlns="http://www.cba.am/"/>'
+            b'</s:Body></s:Envelope>')
+    request = Request('https://api.cba.am/exchangerates.asmx', data=body, headers={
+        'Content-Type': 'text/xml; charset=utf-8',
+        'SOAPAction': '"http://www.cba.am/ExchangeRatesLatest"',
+    })
+    with urlopen(request, timeout=8) as response:
+        return response.read(256 * 1024)
+
+
 class Handler(http.server.SimpleHTTPRequestHandler):
     extensions_map = {'.js': 'application/javascript', '.wasm': 'application/wasm'}
 
     def do_GET(self):
+        if self.path == '/cba/latest':
+            try:
+                xml = latest_rates()
+            except (OSError, HTTPException):
+                self.send_error(502)
+                return
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/xml; charset=utf-8')
+            self.send_header('Content-Length', str(len(xml)))
+            self.end_headers()
+            self.wfile.write(xml)
+            return
         # Never reuse an older script after the local files are replaced.
         if self.path.split('?', 1)[0].endswith(('.html', '.js', '.py', '.css')):
             del self.headers['If-Modified-Since']

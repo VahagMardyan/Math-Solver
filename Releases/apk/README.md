@@ -4,6 +4,20 @@ Version 2.0.0 starts a new Android package. It installs alongside 1.1.0 and earl
 
 ## Latest release
 
+[Math 2.3.0](Math-2.3.0.apk) requires Android 8.0 or later. Version code 14 uses the same application ID and signing certificate as 2.1.0.
+
+- Use the number keys and the changing second keyboard tab to select 40 conversion shortcuts or insert 40 scientific constants.
+- Search currencies by code or name in Armenian and English. The list starts with AMD, USD, EUR, GEL and RUB.
+- View the Central Bank of Armenia’s published rates and date. The app requests internet access for rate updates and keeps the last available rates offline.
+
+SHA-256 of `Math-2.3.0.apk`
+
+```text
+e43c7fd3c938532aea7aca83ca2ebab238174c7a38a52651d32b118c75cdddf7
+```
+
+## Version 2.1.0
+
 [Math 2.1.0](Math-2.1.0.apk) requires Android 8.0 or later. Its version code is 13. It uses the same application ID and signing certificate as 2.0.0 and can update that installation in place.
 
 - Plot up to seven functions together. Set finite or infinite x bounds and tap a marked zero, extremum or inflection point to inspect its coordinates.

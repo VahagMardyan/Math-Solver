@@ -17,11 +17,25 @@ export class Keyboard {
     document.body.classList.remove('showPad')
     this.render(0)
   }
+  setPanel(panel) {
+    if (!this.panel && !panel) return
+    if (panel && !this.panel) {
+      this.previousTab = this.tab
+      this.padVisible = document.body.classList.contains('showPad')
+    }
+    this.panel = panel
+    document.body.classList.toggle('showPad', !!panel || this.padVisible)
+    this.render(panel ? 1 : this.previousTab)
+  }
   render(i = this.tab) {
     this.tab = i; $('keys').replaceChildren(); $('tabs').replaceChildren()
-      ;['numbers', 'functions', 'symbols', 'letters'].forEach((name, j) => {
+      ;['numbers', this.panel?.title || 'functions', 'symbols', 'letters'].forEach((name, j) => {
         const b = node('button', $('tabs'), this.t(name)); b.className = i === j ? 'on' : ''; b.onclick = () => this.render(j)
       })
+    if (i === 1 && this.panel) {
+      this.panel.draw($('keys'))
+      return
+    }
     if (i === 3) { this.alphabet(); return }
     for (const k of layouts[i].split(' ')) {
       const b = node('button', $('keys'), k)

@@ -85,6 +85,9 @@ export class HistoryPanel {
     if (request.mode === 'convergence') return [
       t(request.criterion === 'auto' ? 'auto' : 'test.' + request.criterion), request.text, request.reference
     ].filter(Boolean).join(' · ')
+    if (request.mode === 'unitConversion' || request.mode === 'currency') {
+      return [request.text + ' ' + request.source + ' → ' + request.target, request.rateDate].filter(Boolean).join(' · ')
+    }
     if (request.mode === 'baseConverter') return request.text + ' · ' +
       (request.format === 'integer' ? request.fromBase + ' → ' + request.toBase : t('base.' + request.format))
     if (request.lab) return t((request.mode === 'counting' ? 'op_' : '') + request.lab.sel)
