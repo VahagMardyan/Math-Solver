@@ -1,5 +1,19 @@
 import { check, sum } from './numbers.js'
 const average = a => sum(a) / a.length
+export function scores(y, residual, predictors) {
+  const n = y.length, mean = average(y)
+  const sse = sum(residual.map(v => v * v)), sst = sum(y.map(v => (v - mean) ** 2))
+  check(Number.isFinite(sse) && Number.isFinite(sst), 'fitRank')
+  const r2 = sst > 0 && Math.max(...y) !== Math.min(...y) ? 1 - sse / sst : null
+  const omitted = y.reduce((count, v) => count + (v === 0), 0)
+  const percentage = sum(residual.map((v, i) => y[i] === 0 ? 0 : Math.abs(v / y[i])))
+  return {
+    r2, adjusted: r2 !== null && n > predictors + 1 ? 1 - (1 - r2) * (n - 1) / (n - predictors - 1) : null,
+    rmse: Math.sqrt(sse / n), mae: average(residual.map(Math.abs)), sse,
+    mape: omitted === n ? null : percentage / (n - omitted) * 100, omitted
+  }
+}
+
 // Householder QR on a centered, scaled Vandermonde matrix. Avoid normal equations.
 export class Regression {
   constructor() { this.kinds = ['poly1', 'poly2', 'poly3', 'poly4', 'poly5', 'poly6', 'logFit', 'expFit', 'powerFit'] }
@@ -53,13 +67,7 @@ export class Regression {
     const coef = model.coefficients.slice()
     if (transform) coef[0] = Math.exp(coef[0])
     const residual = y.map((v, i) => v - predict(x[i]))
-    const ym = average(y), sse = sum(residual.map(v => v * v)), sst = sum(y.map(v => (v - ym) ** 2))
-    check(Number.isFinite(sse) && coef.every(Number.isFinite), 'fitRank')
-    const r2 = sst > 0 && Math.max(...y) !== Math.min(...y) ? 1 - sse / sst : null
-    return {
-      kind, coef, predict, residual, r2, degree, transform, logarithmic,
-      adjusted: r2 !== null && x.length > degree + 1 ? 1 - (1 - r2) * (x.length - 1) / (x.length - degree - 1) : null,
-      rmse: Math.sqrt(sse / y.length), mae: average(residual.map(Math.abs)), sse, model
-    }
+    check(coef.every(Number.isFinite), 'fitRank')
+    return { kind, coef, predict, residual, degree, transform, logarithmic, model, ...scores(y, residual, degree) }
   }
 }

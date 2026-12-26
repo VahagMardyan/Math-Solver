@@ -4,6 +4,20 @@ Version 2.0.0 starts a new Android package. It installs alongside 1.1.0 and earl
 
 ## Latest release
 
+[Math 2.4.0](Math-2.4.0.apk) requires Android 8.0 or later. Version code 15 uses the same application ID and signing certificate as 2.3.0.
+
+- Paste up to 10,000 rows with 1–100 predictors and Y last in **Regression → Multiple X**. Fit additive polynomials, logarithmic, exponential, power or Ridge models and predict new rows.
+- Review coefficients, residuals, MAPE and other fit metrics. MAPE skips observations with zero Y.
+- Filter Pearson, Spearman and Kendall τ-b correlations by column and open the formulas for each method.
+
+SHA-256 of `Math-2.4.0.apk`
+
+```text
+c5e550e8bf303c5842f8257c8c5b459651778008abcf970ec9c06ae5465d7a04
+```
+
+## Version 2.3.0
+
 [Math 2.3.0](Math-2.3.0.apk) requires Android 8.0 or later. Version code 14 uses the same application ID and signing certificate as 2.1.0.
 
 - Use the number keys and the changing second keyboard tab to select 40 conversion shortcuts or insert 40 scientific constants.

@@ -1,19 +1,10 @@
+import { rankData, kendall } from './correlation.js'
 import { check, list, nat, number, sum } from './numbers.js'
 const { abs, exp, log, log1p, expm1, sqrt, floor, ceil, min, max, PI } = Math
 const average = a => sum(a) / a.length
 function quant(a, q) {
   const i = (a.length - 1) * q, k = floor(i)
   return a[k] + (i - k) * (a[min(k + 1, a.length - 1)] - a[k])
-}
-function ranks(a) {
-  let ix = a.map((_, i) => i).sort((i, j) => a[i] - a[j]), result = []
-  for (let i = 0; i < a.length;) {
-    let k = i + 1
-    while (k < a.length && a[ix[k]] === a[ix[i]]) k++
-    for (let h = i; h < k; h++)result[ix[h]] = (i + k + 1) / 2
-    i = k
-  }
-  return result
 }
 function paired(x, y) {
   const xm = average(x), ym = average(y)
@@ -84,7 +75,8 @@ export class DescriptiveStatistics {
     }
     if (y) {
       const fit = paired(x, y), ym = average(y)
-      Object.assign(desc, fit, { spearman: paired(ranks(x), ranks(y)).pearson, meanY: ym, varY: average(y.map(v => (v - ym) ** 2)) })
+      const rx = rankData(x), ry = rankData(y)
+      Object.assign(desc, fit, { kendall: kendall(rx, ry), spearman: paired(rx.rank, ry.rank).pearson, meanY: ym, varY: average(y.map(v => (v - ym) ** 2)) })
     }
     let total = 0
     const cdf = counts.map(([v, f]) => [v, total += w ? f : f / n])

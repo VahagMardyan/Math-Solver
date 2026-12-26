@@ -1,3 +1,4 @@
+import {multipleView, multipleExample, importTable} from './multiple-view.js'
 function domain(data, margin = .08) {
   const lo = Math.min(...data), hi = Math.max(...data), pad = lo === hi ? Math.max(.5, Math.abs(lo) * .1) : margin * (hi - lo)
   return [lo - pad, hi + pad]
@@ -23,6 +24,7 @@ function fitFormula(f, fmt) {
 export class DataView {
   constructor(isFit) { this.isFit = isFit }
   example(state) {
+      if (this.isFit && state.multiple) return multipleExample(state)
       state.values = this.isFit || state.sel === 'pair' ? { x: '1, 2, 3, 4, 5, 6, 7, 8', y: '2, 4, 8, 13, 21, 28, 39, 50' } :
         state.sel === 'raw' ? { x: '2, 3, 3, 4, 6, 7, 8, 8, 8, 10, 14' } :
           { x: '0, 1, 2, 3', y: state.sel === 'weights' ? '0.1, 0.4, 0.3, 0.2' : '1, 4, 3, 2' }
@@ -33,7 +35,17 @@ export class DataView {
     const isFit = this.isFit
     const {regression, formulas} = lab
     const card = box(root, 'labCard'), kind = isFit ? 'pair' : state.sel
-    const menu = select(card, isFit ? 'fitKind' : 'statKind', isFit ? regression.kinds : ['raw', 'freq', 'weights', 'pair'], state.sel, v => change(v, true))
+    const multi = isFit && state.multiple
+    const kinds = multi ? [...regression.kinds, 'ridge'] : regression.kinds
+    select(card, isFit ? 'fitKind' : 'statKind', isFit ? kinds : ['raw', 'freq', 'weights', 'pair'], state.sel, v => change(v, true))
+    if (isFit) {
+      buttons(card, ['multi.single', 'multi.many'], state.multiple ? 'multi.many' : 'multi.single', key => {
+        state.multiple = key === 'multi.many'
+        if (!state.multiple && state.sel === 'ridge') state.sel = 'poly1'
+        lab.build()
+      })
+      if (state.multiple) return multipleView(lab, widgets, card)
+    }
     const reference = isFit ? formulas.regression(state.sel) : formulas.statistics(kind)
     formulaBook(card, reference)
     const groups = reference.groups
@@ -48,6 +60,12 @@ export class DataView {
       X.onpaste = event => {
         const data = event.clipboardData?.getData('text/plain')?.trim()
         if (!data?.includes('\t')) return
+        if (isFit && data.split(/\r?\n/, 1)[0].split('\t').length > 2) {
+          event.preventDefault()
+          importTable(state, event.clipboardData.getData('text/plain'))
+          lab.build()
+          return
+        }
         const rows = data.split(/\r?\n/).map(row => row.split('\t').map(s => s.trim()))
         if (!rows.every(r => r.length === 2 && r.every(Boolean))) return
         event.preventDefault()
@@ -146,10 +164,13 @@ export class DataView {
         const rows = (obj, keys) => keys.filter(key => Object.hasOwn(obj, key)).map(key => {
           let v = obj[key], extra = key.endsWith('Moment') ? ' · k = ' + k : key === 'percentile' ? ' · ' + p + '%' : key === 'ci' ? ' · ' + (state.level || 95) + '%' : ''
           let str = Array.isArray(v) ? v.length ? v.map(a => fmt(a)).join(', ') : t('noMode') : fmt(v)
+          if (key === 'mape' && v != null) str += '%'
           return [t(key) + extra, str, Array.isArray(v) && v.length ? v.join(', ') : typeof v === 'number' && isFinite(v) ? String(v) : str]
         })
         if (isFit) {
-          panel(result, groups.scores, rows(fit, ['r2', 'adjusted', 'rmse', 'mae', 'sse']))
+          panel(result, groups.scores, rows(fit, ['r2', 'adjusted', 'rmse', 'mae', 'mape', 'sse']))
+          if (fit.omitted) info(result, t('multi.omitted') + ' ' + fit.omitted)
+          panel(result, formulas.statistics('pair').groups.paired, rows(desc, ['pearson', 'spearman', 'kendall']))
           const cmp = box(result, 'labCard')
           el(cmp, 'strong', '', t('lab.compareModels'))
           info(cmp, t('lab.trainingDataOnlyTapARowTo'))
@@ -168,7 +189,7 @@ export class DataView {
           copyButton(cmp, table.join('\n'), t('lab.copyResiduals'))
           return
         }
-        if (kind === 'pair') panel(result, groups.paired, rows(desc, ['meanY', 'varY', 'cov', 'sampleCov', 'pearson', 'spearman', 'slope', 'intercept', 'r2']))
+        if (kind === 'pair') panel(result, groups.paired, rows(desc, ['meanY', 'varY', 'cov', 'sampleCov', 'pearson', 'spearman', 'kendall', 'slope', 'intercept', 'r2']))
         panel(result, groups.summary, rows(desc, ['n', 'mean', 'median', 'modes', 'variance', 'sd', 'sampleVar', 'sampleSD', 'se', 'ci', 'sum', 'sumSq', 'geomMean', 'harmMean', 'rms']))
         if (desc.ci) info(result, t('lab.theTIntervalAssumesIndependentObservationsAnd'))
         panel(result, groups.moments, rows(desc, ['rawMoment', 'centralMoment', 'standardMoment', 'skew', 'kurt', 'excess']))

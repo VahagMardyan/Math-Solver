@@ -68,6 +68,8 @@ export class StatisticsLab {
   }
 
   build() {
+    this.stopFit?.()
+    this.stopFit = null
     this.closeChart()
     this.root.replaceChildren()
     if (this.view) this.view.render(this, createWidgets(this))

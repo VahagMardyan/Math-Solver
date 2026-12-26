@@ -272,6 +272,7 @@ export class FormulaBook {
         pearson,
         [t('lab.averageRankForTies'), L`\ell_i=\sum_j\mathbf{1}_{\{x_j<x_i\}}`, L`c_i=\sum_j\mathbf{1}_{\{x_j=x_i\}}`, L`R_i(x)=\ell_i+\frac{c_i+1}{2}`],
         [t('spearman'), L`\rho_s=r(R(x),R(y))`],
+        [t('kendall'), L`\tau_b=\frac{\sum_{i<j}\operatorname{sgn}(x_i-x_j)\operatorname{sgn}(y_i-y_j)}{\sqrt{N_xN_y}}`, L`N_x=\sum_{i<j}\mathbf{1}_{\{x_i\ne x_j\}},\quad N_y=\sum_{i<j}\mathbf{1}_{\{y_i\ne y_j\}}`],
         [t('scatter'), L`\hat y=a_0+a_1 x`],
         [t('slope'), L`a_1=\frac{S_{xy}}{S_{xx}}`],
         [t('intercept'), L`a_0=\bar y-a_1\bar x`],
@@ -328,6 +329,7 @@ export class FormulaBook {
       [t('adjusted'), L`R_{\mathrm{adj}}^2=1-(1-R^2)\frac{n-1}{n-d-1}`, 'd=' + degree + L`,\quad n>d+1`],
       [t('lab.meanSquaredError'), L`\mathrm{MSE}=\frac{\mathrm{SSE}}{n}`],
       [t('lab.rootMeanSquaredError'), L`\mathrm{RMSE}=\sqrt{\frac1n\sum_{i=1}^n e_i^2}`],
+      [t('mape'), L`\mathrm{MAPE}=\frac{100}{|I|}\sum_{i\in I}\left|\frac{e_i}{y_i}\right|`, L`I=\{i:y_i\ne0\}`],
       [t('lab.meanAbsoluteError'), L`\mathrm{MAE}=\frac1n\sum_{i=1}^n |e_i|`]
     ]
     return {

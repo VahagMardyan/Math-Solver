@@ -16,7 +16,7 @@ Choose **Unit conversion** and a category. The second keyboard tab highlights th
 
 ### Android
 
-Download [Math 2.3.0](Releases/apk/Math-2.3.0.apk) and tap **Install** or **Update** if 2.0.0 or 2.1.0 is already installed. Earlier versions are in the [APK list](Releases/apk/README.md). Math requires Android 8.0 or later and a current Android System WebView. The APK includes the offline calculation engine. Only fetching new currency rates requires internet access.
+Download [Math 2.4.0](Releases/apk/Math-2.4.0.apk) and tap **Install** or **Update** if 2.0.0, 2.1.0 or 2.3.0 is already installed. Earlier versions are in the [APK list](Releases/apk/README.md). Math requires Android 8.0 or later and a current Android System WebView. The APK includes the offline calculation engine. Only fetching new currency rates requires internet access.
 
 **Moving from 1.1.0 or earlier?** Starting with version 2.0.0, Math uses the Android application ID `org.mathsolver.calculator`. It installs alongside the older app and has separate settings and history. Keep the older app installed until you have copied any data you want to keep.
 
@@ -125,7 +125,8 @@ Use **Decimal → IEEE 754** to inspect the binary32 and binary64 encodings of `
 - **Set the x range.** Enter the left and right bounds in the two boxes under the function. Try `-pi` and `pi`, or `-2` and `1/2`. Press **Apply** or Enter in either box. The range applies to all curves. Home restores the entered range after zooming or panning. Clear both boxes and apply to restore automatic scaling. History keeps the entered bounds. The smaller statistics and comparison plots accept decimal bounds under **Set x range**. Comparison plots show only the available samples.
 - **Function analysis.** Try `x^3-3*x` in **Interactive graph**. Below the plot, open a curve's analysis to see its real domain, range, parity, period, signs, derivatives, monotonicity, local extrema, curvature and inflections. The analysis covers the full domain regardless of zoom. A circle marks a zero, triangles mark interior maxima and minima, and diamonds mark inflection points. Tap a marker to see the coordinates. Periodic results repeat with integer `k`. The guide and analysis show the same formulas. Properties that could not be determined exactly are labeled as such.
 - **Probability and statistics.** Count arrangements and combinations, calculate conditional probabilities, and analyze observations, frequency tables, probability masses or paired data. Explore 14 distributions and send a random sample directly to **Statistics**.
-- **Regression.** Fit polynomials of degrees 1–6, logarithmic, exponential and power models. Compare fit scores, inspect residuals and predict a value at a new `x`.
+- **Regression.** Fit polynomials of degrees 1–6, logarithmic, exponential and power models. Compare fit scores, inspect residuals and predict at new inputs. Choose **Multiple X** and paste up to 10,000 spreadsheet rows with 1–100 predictors and Y last. Check the header setting before fitting. Prediction rows use the same column order without Y. Polynomial models use separate powers for each predictor without interactions. Ridge uses standardized predictors and a positive penalty on slopes only. Adjusted R² uses effective degrees of freedom for Ridge. MAPE excludes zero Y values and is undefined if all Y values are zero.
+- **Correlations.** Inspect Pearson r, Spearman ρ and Kendall τ-b for each pair or filter by column. Absolute correlations of at least 0.8 between predictors are highlighted for review. Correlation does not imply causation.
 
 ### Formula reference
 
@@ -185,6 +186,7 @@ Run these commands from the project root. The dependencies in this table are onl
 | Command | Coverage | Requirements |
 | --- | --- | --- |
 | `python -m unittest discover` | Symbolic calculations, matrices, inequalities and counting | Python with SymPy |
+| `node tests/test_multiple.mjs --full` | Multiple regression and pairwise correlations at full size | Node.js |
 | `node tests/test_probability.js` | Probability, descriptive statistics, distributions and regression | Node.js |
 | `node tests/test_ui.mjs` | Translation keys, form registry and worker lifecycle | Node.js 18+ |
 | `node tests/test_browser.js` | Offline desktop and mobile layouts, Pyodide, mode switching, charts and formulas | Node.js with Playwright and Chromium |

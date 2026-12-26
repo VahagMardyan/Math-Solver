@@ -1644,3 +1644,11 @@ button.copyBtn {
 #keys .fxCode.unitSide { font: 14px system-ui }
 
 .fxMenu .fxOption small { margin-left: 5px; color: inherit; text-align: left }
+#lab .multiHeader { display: flex; align-items: center; gap: 8px; font-size: 14px }
+#lab .multiHeader input { width: 18px; height: 18px; accent-color: #087768 }
+#lab #q_table, #lab #q_future { font: 14px/1.5 monospace; tab-size: 10 }
+#lab #q_table { min-height: 155px }
+#lab .corrList, #lab .fitCoefficients[open] { max-height: 320px; overflow: auto; overflow-wrap: anywhere }
+.corrList .labHead { padding: 6px; border-bottom: 1px solid #e5edf0; font-size: 14px }
+.corrList .highCorr { background: #fff3dc; color: #754908 }
+#lab .segmented button { min-width: 0; overflow-wrap: anywhere }
